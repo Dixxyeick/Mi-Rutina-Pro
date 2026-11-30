@@ -1,0 +1,13 @@
+var CACHE_NAME = 'vitalgym-v62';
+self.addEventListener('install', function(e) {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE_NAME).then(function(c) { return c.addAll(['./index.html', './icono.png', './manifest.json']); }));
+});
+self.addEventListener('activate', function(e) {
+  e.waitUntil(caches.keys().then(function(keys) {
+    return Promise.all(keys.map(function(k) { if (k !== CACHE_NAME) return caches.delete(k); }));
+  }).then(function() { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function(e) {
+  e.respondWith(fetch(e.request).catch(function() { return caches.match(e.request); }));
+});
