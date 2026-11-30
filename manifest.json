@@ -1,0 +1,16 @@
+{
+  "name": "Bayonas VitalGym",
+  "short_name": "VitalGym",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0602",
+  "theme_color": "#1a0c02",
+  "icons": [
+    {
+      "src": "./icono.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
