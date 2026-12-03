@@ -959,7 +959,7 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v73_data";
+var STORAGE_KEY = "vitalgym_pro_v74_data";
 var PREP_SECONDS = 15;
 var RETURN_SCROLL_MS = 4000;
 var appState = { sessions: {}, lastWeights: {} };
@@ -969,6 +969,7 @@ var allowAppExit = false;
 var editingSessionKey = null;
 var returnScrollTimer = null;
 var programScrolling = false;
+var wakeLockSentinel = null;
 
 var timerState = {
   activeExId: null,
@@ -980,6 +981,34 @@ var timerState = {
   workAccumulated: {},
   realStartTs: {}
 };
+
+async function requestKeepScreenAwake() {
+  if (allowAppExit) return;
+  try {
+    if ("wakeLock" in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === "function") {
+      if (wakeLockSentinel && !wakeLockSentinel.released) return;
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+      wakeLockSentinel.addEventListener("release", function() {
+        wakeLockSentinel = null;
+      });
+    }
+  } catch (e) {}
+}
+
+function releaseScreenAwake() {
+  try {
+    if (wakeLockSentinel && !wakeLockSentinel.released) {
+      wakeLockSentinel.release().catch(function(){});
+    }
+  } catch (e) {}
+  wakeLockSentinel = null;
+}
+
+document.addEventListener("visibilitychange", function() {
+  if (document.visibilityState === "visible" && !allowAppExit) {
+    requestKeepScreenAwake();
+  }
+});
 
 function normalizeStr(s) {
   return (s || "")
@@ -1140,6 +1169,7 @@ function playTrack(idx) {
   titleEl.textContent = file.name.replace(/\.[^/.]+$/, "");
   titleEl.classList.add("scrolling");
   audio.play();
+  requestKeepScreenAwake();
   document.getElementById("playPauseBtn").textContent = "⏸ Pause";
 }
 
@@ -1147,6 +1177,7 @@ function togglePlay() {
   if (!audio.src && playlist.length) { playTrack(0); return; }
   if (audio.paused) {
     audio.play();
+    requestKeepScreenAwake();
     document.getElementById("playPauseBtn").textContent = "⏸ Pause";
   } else {
     audio.pause();
@@ -1167,6 +1198,7 @@ function setStreamUrl() {
     titleEl.textContent = "Sesión Online en curso";
     titleEl.classList.add("scrolling");
     audio.play();
+    requestKeepScreenAwake();
     document.getElementById("playPauseBtn").textContent = "⏸ Pause";
   }
 }
@@ -1495,6 +1527,7 @@ function scheduleReturnToExercise(exId) {
 
 window.addEventListener("touchstart", function() {
   if (!programScrolling) clearReturnScrollTimer();
+  requestKeepScreenAwake();
 }, { passive: true });
 
 window.addEventListener("wheel", function() {
@@ -1502,6 +1535,7 @@ window.addEventListener("wheel", function() {
 }, { passive: true });
 
 function runRestCountdown(exId, upcomingRowIdx, restSecs, startWorkOnZero) {
+  requestKeepScreenAwake();
   clearInterval(timerState.interval);
   timerState.activeExId = exId;
   timerState.mode = "rest";
@@ -1538,6 +1572,7 @@ function runRestCountdown(exId, upcomingRowIdx, restSecs, startWorkOnZero) {
 }
 
 function handleStartClick(exId) {
+  requestKeepScreenAwake();
   var ex = findExById(exId);
   var rec = ensureExerciseRecord(ex);
   var nextIdx = 0;
@@ -1556,6 +1591,7 @@ function handleStartClick(exId) {
 }
 
 function startPrepCountdown(exId, rowIdx) {
+  requestKeepScreenAwake();
   clearInterval(timerState.interval);
   closeAllOpenVideos();
   if (!timerState.realStartTs[exId]) timerState.realStartTs[exId] = Date.now();
@@ -1584,6 +1620,7 @@ function startPrepCountdown(exId, rowIdx) {
 }
 
 function startWorkRow(exId, rowIdx) {
+  requestKeepScreenAwake();
   clearInterval(timerState.interval);
   closeAllOpenVideos();
   if (!timerState.realStartTs[exId]) timerState.realStartTs[exId] = Date.now();
@@ -1732,6 +1769,7 @@ function toggleVideo(exId) {
 }
 
 function openVideoInCard(exId) {
+  requestKeepScreenAwake();
   var wrap = document.getElementById("vidWrap_" + exId);
   var player = document.getElementById("vidPlayer_" + exId);
   if (!videoBlobMap[exId]) {
@@ -1766,6 +1804,7 @@ function saveWorkout() {
 
 function exitAndSave() {
   allowAppExit = true;
+  releaseScreenAwake();
   clearReturnScrollTimer();
   clearInterval(timerState.interval);
   if (document.getElementById("daySelect").value) {
@@ -1779,6 +1818,7 @@ function exitAndSave() {
 
 function forceExitNow() {
   allowAppExit = true;
+  releaseScreenAwake();
   try { window.close(); } catch (e) {}
   setTimeout(function() {
     try {
@@ -1790,6 +1830,7 @@ function forceExitNow() {
 
 function reopenApp() {
   allowAppExit = false;
+  requestKeepScreenAwake();
   var exitScreen = document.getElementById("exitScreen");
   if (exitScreen) exitScreen.style.display = "none";
   setupBackLock();
@@ -2045,8 +2086,9 @@ function clearHistory() {
   loadDayData();
   setupBackLock();
   lockPortraitOrientation();
+  requestKeepScreenAwake();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=73").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=74").catch(function(){});
   }
 })();
 </script>
