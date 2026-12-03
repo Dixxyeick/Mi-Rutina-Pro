@@ -372,6 +372,9 @@
   .timer-box.rest-mode .t-btn-main {
     background: linear-gradient(135deg, #0284c7, #0369a1);
   }
+  .timer-box.prep-mode .t-btn-main {
+    background: linear-gradient(135deg, #d97706, #b45309);
+  }
   .t-btn-cancel {
     width: 46px;
     background: #7f1d1d;
@@ -952,7 +955,8 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v65_data";
+var STORAGE_KEY = "vitalgym_pro_v66_data";
+var PREP_SECONDS = 15;
 var appState = { sessions: {}, lastWeights: {} };
 var videoBlobMap = {};
 var db = null;
@@ -1193,7 +1197,6 @@ function getSessionKey() {
   return document.getElementById("sessionDate").value + "_d" + document.getElementById("daySelect").value;
 }
 
-// Busca en sesiones anteriores el último peso efectivo usado para este ejercicio
 function getPreviousExerciseWeight(ex, currentSessionKey) {
   var keys = Object.keys(appState.sessions).sort().reverse();
   for (var i = 0; i < keys.length; i++) {
@@ -1416,7 +1419,7 @@ function updateNotes(exId, val) {
   saveStorage();
 }
 
-// 5. CRONÓMETRO INTEGRADO + CIERRE DE VÍDEO AL EMPEZAR EJERCICIO
+// 5. CRONÓMETRO INTEGRADO + 15s COLOCACIÓN + CIERRE DE VÍDEO AL EMPEZAR
 function fmtTime(sec) {
   var s = Math.max(0, Math.floor(sec));
   var m = Math.floor(s / 60);
@@ -1470,13 +1473,37 @@ function handleStartClick(exId) {
   }
 
   if (timerState.activeExId === exId && timerState.mode === "rest" && timerState.seconds > 0) {
-    timerState.mode = "prep";
-    timerState.rowIdx = nextIdx;
-    renderTimerUI();
+    startPrepCountdown(exId, nextIdx, timerState.seconds);
     return;
   }
 
-  startWorkRow(exId, nextIdx);
+  startPrepCountdown(exId, nextIdx, PREP_SECONDS);
+}
+
+function startPrepCountdown(exId, rowIdx, prepSecs) {
+  clearInterval(timerState.interval);
+  closeAllOpenVideos();
+  if (!timerState.realStartTs[exId]) timerState.realStartTs[exId] = Date.now();
+  if (!timerState.workAccumulated[exId]) timerState.workAccumulated[exId] = 0;
+
+  timerState.activeExId = exId;
+  timerState.mode = "prep";
+  timerState.rowIdx = rowIdx;
+  timerState.seconds = Math.max(1, prepSecs || PREP_SECONDS);
+
+  highlightActiveCard(exId);
+  renderTimerUI();
+  scrollToTarget(document.getElementById("timerBox_" + exId) || document.getElementById("card_" + exId), 12);
+
+  timerState.interval = setInterval(function() {
+    timerState.seconds--;
+    if (timerState.seconds <= 0) {
+      beep();
+      startWorkRow(exId, timerState.rowIdx);
+      return;
+    }
+    renderTimerUI();
+  }, 1000);
 }
 
 function startWorkRow(exId, rowIdx) {
@@ -1503,6 +1530,12 @@ function startWorkRow(exId, rowIdx) {
 function handleTimerMain(exId) {
   var ex = findExById(exId);
   var rec = ensureExerciseRecord(ex);
+
+  if (timerState.mode === "prep") {
+    beep();
+    startWorkRow(exId, timerState.rowIdx);
+    return;
+  }
 
   if (timerState.mode === "work") {
     timerState.workAccumulated[exId] = (timerState.workAccumulated[exId] || 0) + timerState.seconds;
@@ -1532,7 +1565,7 @@ function handleTimerMain(exId) {
       }
     }
   } else {
-    startWorkRow(exId, timerState.rowIdx);
+    startPrepCountdown(exId, timerState.rowIdx, PREP_SECONDS);
   }
 }
 
@@ -1551,13 +1584,8 @@ function startRest(exId, upcomingRowIdx, restSecs) {
     timerState.seconds--;
     if (timerState.seconds <= 0) {
       beep();
-      if (timerState.mode === "prep") {
-        startWorkRow(exId, timerState.rowIdx);
-        return;
-      } else {
-        timerState.seconds = 0;
-        clearInterval(timerState.interval);
-      }
+      timerState.seconds = 0;
+      clearInterval(timerState.interval);
     }
     renderTimerUI();
   }, 1000);
@@ -1609,7 +1637,7 @@ function renderTimerUI() {
   } else if (timerState.mode === "rest") {
     box.classList.add("rest-mode");
     status.textContent = "DESCANSO ANTES DE " + labelStr;
-    mainBtn.textContent = "Empezar " + labelStr;
+    mainBtn.textContent = "Colocarme para " + labelStr;
   } else if (timerState.mode === "prep") {
     box.classList.add("prep-mode");
     status.textContent = "COLÓCATE PARA " + labelStr;
@@ -1733,7 +1761,6 @@ function importHistoryFile(files) {
         return;
       }
     } else {
-      // Parser CSV (Fecha,Dia,Ejercicio,Serie,Peso_kg,Reps,RIR,Notas)
       var lines = content.split(/\r?\n/);
       for (var i = 1; i < lines.length; i++) {
         var line = lines[i].trim();
@@ -1944,7 +1971,7 @@ function clearHistory() {
   setupBackLock();
   lockPortraitOrientation();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=65").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=66").catch(function(){});
   }
 })();
 </script>
