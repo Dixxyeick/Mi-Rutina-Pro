@@ -395,17 +395,21 @@
   .video-wrap {
     display: none;
     margin: 6px -12px 10px -12px;
+    width: calc(100% + 24px);
     background: #000;
     position: relative;
-    border-top: 1.5px solid var(--green);
-    border-bottom: 1.5px solid var(--green);
+    border-top: none;
+    border-bottom: 1.5px solid var(--border);
+    overflow: hidden;
   }
   .video-wrap video {
     width: 100%;
+    min-width: 100%;
+    max-width: 100%;
     height: auto;
-    max-height: 58vh;
+    max-height: 62vh;
     display: block;
-    object-fit: contain;
+    object-fit: cover;
     background: #000;
   }
   .video-toolbar {
@@ -955,7 +959,7 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v72_data";
+var STORAGE_KEY = "vitalgym_pro_v73_data";
 var PREP_SECONDS = 15;
 var RETURN_SCROLL_MS = 4000;
 var appState = { sessions: {}, lastWeights: {} };
@@ -2042,7 +2046,7 @@ function clearHistory() {
   setupBackLock();
   lockPortraitOrientation();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=72").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=73").catch(function(){});
   }
 })();
 </script>
