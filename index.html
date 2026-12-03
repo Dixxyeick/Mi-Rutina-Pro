@@ -40,7 +40,6 @@
     padding: 8px 10px 80px 10px;
   }
 
-  /* BOTÓN MAXIMIZAR INVISIBLE ESQUINA SUPERIOR IZQUIERDA */
   .btn-fullscreen {
     position: fixed;
     top: 8px;
@@ -55,7 +54,6 @@
     z-index: 950;
   }
 
-  /* CABECERA CUADRADA CON IMAGEN BAYONAS VITALGYM Y BOTONES ALINEADOS ABAJO */
   .logo-container {
     width: 100%;
     aspect-ratio: 1 / 1.12;
@@ -115,7 +113,6 @@
     box-shadow: 0 3px 10px rgba(0,0,0,0.85);
   }
 
-  /* REPRODUCTOR SUPERIOR FIJO */
   .player-bar {
     position: sticky;
     top: 4px;
@@ -192,7 +189,6 @@
   }
   .p-btn:active { transform: scale(0.96); background: #431407; }
 
-  /* CABECERA FECHA Y BLOQUE */
   .header-card {
     background: rgba(25, 11, 3, 0.95);
     border: 1.5px solid var(--border);
@@ -225,7 +221,6 @@
     font-weight: 700;
   }
 
-  /* TARJETA DE EJERCICIO */
   .ex-card {
     background: linear-gradient(160deg, rgba(30, 13, 4, 0.96) 0%, rgba(17, 6, 2, 0.96) 100%);
     border: 1.5px solid var(--border);
@@ -254,7 +249,6 @@
   }
   .ex-meta span { color: var(--blue); }
 
-  /* RECUADRO TIP */
   .tip-box {
     background: rgba(30, 41, 59, 0.55);
     border-left: 3px solid var(--blue);
@@ -266,7 +260,6 @@
     line-height: 1.35;
   }
 
-  /* FILA DE ACCIÓN SUPERIOR: INICIAR + VÍDEO + SERIES */
   .action-strip {
     display: grid;
     grid-template-columns: 1.3fr 0.9fr 1fr;
@@ -303,6 +296,10 @@
     cursor: pointer;
     text-align: center;
   }
+  .btn-video.has-vid {
+    border-color: var(--green);
+    color: #86efac;
+  }
   .series-badge {
     background: rgba(245, 158, 11, 0.15);
     border: 1.5px solid #b45309;
@@ -314,7 +311,6 @@
     text-align: center;
   }
 
-  /* CAJA DE CRONÓMETRO INTEGRADO */
   .timer-box {
     display: none;
     background: #090401;
@@ -375,7 +371,6 @@
     cursor: pointer;
   }
 
-  /* REPRODUCTOR DE VÍDEO INTEGRADO */
   .video-wrap {
     display: none;
     margin: 0 -12px 10px -12px;
@@ -409,7 +404,6 @@
     cursor: pointer;
   }
 
-  /* TABLA DE SERIES INDIVIDUALES (C1, C2 + S1..S4 + PESO + REPS + RIR / INFO) */
   .sets-header {
     display: grid;
     grid-template-columns: 42px 1.45fr 0.85fr 0.85fr;
@@ -492,7 +486,6 @@
     height: 100%;
   }
 
-  /* NOTAS AUTOAJUSTABLES 1 LÍNEA */
   .notes-label {
     display: block;
     font-size: 11px;
@@ -528,7 +521,6 @@
     font-weight: 800;
   }
 
-  /* BARRA INFERIOR DE ACCIONES */
   .bottom-actions {
     display: grid;
     grid-template-columns: 1.3fr 1fr;
@@ -548,7 +540,6 @@
   .btn-save { background: linear-gradient(135deg, #16a34a, #14532d); border-color: var(--green); }
   .btn-hist { background: linear-gradient(135deg, #ea580c, #7c2d12); border-color: var(--accent-bright); }
 
-  /* AVISO FLOTANTE BLOQUEO ATRÁS */
   .lock-toast {
     display: none;
     position: fixed;
@@ -567,7 +558,6 @@
     white-space: nowrap;
   }
 
-  /* PANTALLA DE SALIDA */
   .exit-screen {
     display: none;
     position: fixed;
@@ -581,7 +571,6 @@
     padding: 20px;
   }
 
-  /* MODAL HISTORIAL */
   .modal-bg {
     display: none;
     position: fixed;
@@ -643,13 +632,11 @@
     </div>
   </div>
 
-  <!-- VOLUMEN POR ENCIMA DE LOS CONTROLES -->
   <div class="slider-row">
     <span>Volumen:</span>
     <input type="range" id="volBar" value="85" min="0" max="100" oninput="setVol(this.value)">
   </div>
 
-  <!-- BOTONES DE CONTROL EN EL CENTRO -->
   <div class="player-controls">
     <button class="p-btn" onclick="prevTrack()">⏮️</button>
     <button class="p-btn" id="playPauseBtn" onclick="togglePlay()">▶ Play</button>
@@ -658,7 +645,6 @@
     <button class="p-btn" onclick="setStreamUrl()">🔗 Enlace</button>
   </div>
 
-  <!-- BARRA DE AVANCE DE TIEMPO POR DEBAJO DE LOS CONTROLES -->
   <div class="slider-row">
     <span id="curTime">00:00</span>
     <input type="range" class="seek-bar" id="seekBar" value="0" min="0" max="100" oninput="seekAudio(this.value)">
@@ -680,9 +666,9 @@
     <div>
       <label class="field-label">Bloque de Entreno</label>
       <select id="daySelect" onchange="loadDayData()">
-        <option value="1">DÍA 1 - Espalda, Hombro y Core</option>
-        <option value="2">DÍA 2 - Pecho, Brazo y Aductores/Gemelo</option>
-        <option value="3">DÍA 3 - Pierna Completa y Abdomen</option>
+        <option value="1">DÍA 1 - Espalda, Hombro, Abs y Gemelo</option>
+        <option value="2">DÍA 2 - Pecho, Brazo, Aductores y Abs</option>
+        <option value="3">DÍA 3 - Pierna Completa y Gemelo</option>
       </select>
     </div>
   </div>
@@ -697,10 +683,8 @@
   <button class="btn-footer btn-hist" onclick="openHistory()">📊 Historial</button>
 </div>
 
-<!-- AVISO BLOQUEO ATRÁS -->
 <div class="lock-toast" id="lockToast">🔒 Bloqueado: usa el botón "🚪 Salir" para cerrar</div>
 
-<!-- PANTALLA DE SALIDA -->
 <div id="exitScreen" class="exit-screen">
   <div style="font-size: 48px; margin-bottom: 12px;">✅</div>
   <h2 style="color: #fd5e09; margin: 0 0 10px 0;">Sesión Guardada</h2>
@@ -729,7 +713,7 @@
 </div>
 
 <script>
-// 1. BASE DE DATOS EXACTA RUTINA 3 DÍAS (8 - 10 - 8 EJERCICIOS) CON CALENTAMIENTO (CAL), TIPS Y DESCANSOS
+// 1. BASE DE DATOS DEFINITIVA 8 - 10 - 8 (GEMELOS EN DÍA 1 Y DÍA 3; ABS EN DÍA 1 Y DÍA 2)
 var baseRoutines = {
   "1": [
     {
@@ -737,49 +721,57 @@ var baseRoutines = {
       name: "1. Polea dorsal delantera — Dorsal Ancho y Espalda Alta (CAL)",
       calSets: 2, calReps: "30", calWeight: 20, calRest: 60,
       sets: 4, reps: "10", defaultWeight: 30, rest: 120,
+      keywords: ["polea dorsal", "jalon", "dorsal"],
       tip: "Alternamos el primer tirón con el press de hombro para llegar fresco a ambos y no perder fuerza."
     },
     {
       id: "d1_e2",
       name: "2. Press hombro palanca — Deltoides Anterior y Medio",
       calSets: 0, sets: 4, reps: "10", defaultWeight: 25, rest: 120,
+      keywords: ["press hombro", "hombro palanca", "militar"],
       tip: "Codos ligeramente por delante del plano del torso y empuje vertical controlado sin bloquear."
     },
     {
       id: "d1_e3",
       name: "3. Jalón cerrado — Dorsal Inferior y Redondo Mayor",
       calSets: 0, sets: 4, reps: "12", defaultWeight: 30, rest: 120,
+      keywords: ["jalon cerrado", "agarre estrecho", "cerrado"],
       tip: "Agarre neutro estrecho; lleva la barra hacia la parte alta del pecho sacando esternón."
     },
     {
       id: "d1_e4",
       name: "4. Remo máquina cerrado — Espalda Media y Romboides",
       calSets: 0, sets: 4, reps: "10", defaultWeight: 35, rest: 120,
+      keywords: ["remo maquina", "remo cerrado", "remo"],
       tip: "Pecho apoyado en el soporte, tira con los codos pegados al cuerpo retrayendo escápulas."
     },
     {
       id: "d1_e5",
       name: "5. Elevación lateral mancuerna — Deltoides Lateral",
       calSets: 0, sets: 4, reps: "12", defaultWeight: 6, rest: 90,
+      keywords: ["elevacion lateral", "laterales", "lateral"],
       tip: "Sube hasta la horizontal liderando con los codos, sin balancear el tronco."
     },
     {
       id: "d1_e6",
       name: "6. Posteriores máquina — Deltoides Posterior y Trapecio Medio",
       calSets: 0, sets: 4, reps: "12", defaultWeight: 20, rest: 90,
+      keywords: ["posteriores", "pajaro", "contractora inversa"],
       tip: "Mantén los brazos semiflexionados y abre hacia atrás sin encoger los hombros."
     },
     {
       id: "d1_e7",
       name: "7. Máquina de abdominales con peso — Recto Abdominal",
       calSets: 0, sets: 3, reps: "15", defaultWeight: 20, rest: 90,
+      keywords: ["maquina de abdominales", "abdominal", "crunch"],
       tip: "Flexiona la columna llevando las costillas hacia la pelvis y suelta el aire al bajar."
     },
     {
       id: "d1_e8",
-      name: "8. Hiperextensiones o Plancha — Core y Zona Lumbar",
-      calSets: 0, sets: 3, reps: "15", defaultWeight: 0, rest: 90,
-      tip: "Controla la subida hasta alinear el torso sin hiperextender el cuello ni la zona lumbar."
+      name: "8. Gemelo de pie o en prensa — Gastrocnemio y Sóleo",
+      calSets: 0, sets: 3, reps: "15", defaultWeight: 45, rest: 90,
+      keywords: ["gemelo de pie", "gemelos", "gemelo"],
+      tip: "Pausa de 1–2 segundos en estiramiento abajo para eliminar el rebote del tendón."
     }
   ],
   "2": [
@@ -788,61 +780,71 @@ var baseRoutines = {
       name: "1. Press inclinado — Pectoral Superior y Deltoides Anterior (CAL)",
       calSets: 2, calReps: "30", calWeight: 15, calRest: 60,
       sets: 4, reps: "10", defaultWeight: 30, rest: 120,
+      keywords: ["press inclinado", "inclinado"],
       tip: "Calentamiento amplio para lubricar hombro y manguito antes de cargas efectivas."
     },
     {
       id: "d2_e2",
       name: "2. Press plano — Pectoral Medio y Tríceps",
       calSets: 0, sets: 4, reps: "12", defaultWeight: 35, rest: 120,
+      keywords: ["press plano", "banca", "plano"],
       tip: "Escápulas retraídas contra el respaldo y empuje potente controlando la bajada."
     },
     {
       id: "d2_e3",
       name: "3. Aperturas máquina — Pectoral (Aislamiento)",
       calSets: 0, sets: 4, reps: "10", defaultWeight: 30, rest: 90,
+      keywords: ["aperturas", "contractora", "peck"],
       tip: "Codos ligeramente flexionados y fijos; junta los brazos buscando máxima contracción interna."
     },
     {
       id: "d2_e4",
       name: "4. Bíceps polea — Bíceps Braquial",
       calSets: 0, sets: 4, reps: "12", defaultWeight: 20, rest: 90,
+      keywords: ["biceps polea", "curl polea"],
       tip: "Codos pegados a los costados sin adelantarlos al subir la barra o cuerda."
     },
     {
       id: "d2_e5",
       name: "5. Tríceps polea — Tríceps (Cabeza Lateral y Medial)",
       calSets: 0, sets: 4, reps: "10", defaultWeight: 25, rest: 90,
+      keywords: ["triceps polea", "extension triceps"],
       tip: "Bloquea los codos junto al tronco y extiende por completo abajo sin inclinarte."
     },
     {
       id: "d2_e6",
       name: "6. Bíceps mancuerna alterno — Bíceps y Supinador",
       calSets: 0, sets: 3, reps: "10", defaultWeight: 8, rest: 90,
+      keywords: ["biceps mancuerna", "alterno", "martillo"],
       tip: "Gira la muñeca suavemente al subir evitando balanceos de espalda."
     },
     {
       id: "d2_e7",
       name: "7. Tríceps cuerda — Tríceps (Cabeza Larga)",
       calSets: 0, sets: 3, reps: "12", defaultWeight: 15, rest: 90,
+      keywords: ["triceps cuerda", "cuerda"],
       tip: "Separa los cabos de la cuerda al final del recorrido apretando 1 segundo abajo."
     },
     {
       id: "d2_e8",
       name: "8. Elevación lateral mancuerna o polea — Deltoides Lateral",
       calSets: 0, sets: 2, reps: "12-15", defaultWeight: 6, rest: 90,
+      keywords: ["elevacion lateral", "laterales", "lateral"],
       tip: "Frecuencia 2 ligera para amplitud aprovechando que el tren superior recupera rápido."
     },
     {
       id: "d2_e9",
       name: "9. Aductores en máquina (cerrar) — Aductores de Cadera",
       calSets: 0, sets: 3, reps: "15", defaultWeight: 35, rest: 90,
+      keywords: ["aductores", "aductor", "cerrar"],
       tip: "Cierra de forma controlada y aguanta 1 segundo la contracción interna antes de abrir."
     },
     {
       id: "d2_e10",
-      name: "10. Gemelo de pie o en prensa — Gastrocnemio y Sóleo",
-      calSets: 0, sets: 3, reps: "15", defaultWeight: 45, rest: 90,
-      tip: "Pausa de 1–2 segundos en estiramiento abajo para eliminar el rebote del tendón."
+      name: "10. Abdominales (Polea o Banco) — Recto Abdominal y Core",
+      calSets: 0, sets: 3, reps: "15", defaultWeight: 20, rest: 90,
+      keywords: ["abdominales", "abdominal", "plancha", "crunch"],
+      tip: "Espaciado del Día 1 para trabajar el core dos veces por semana sin sobrecargar la pierna."
     }
   ],
   "3": [
@@ -851,24 +853,28 @@ var baseRoutines = {
       name: "1. Extensiones de cuádriceps — Cuádriceps (Recto Femoral y Vastos) (CAL)",
       calSets: 2, calReps: "25", calWeight: 15, calRest: 60,
       sets: 4, reps: "12", defaultWeight: 25, rest: 90,
+      keywords: ["extensiones de cuadriceps", "cuadriceps", "extensiones"],
       tip: "Pre-fatiga y calentamiento articular de rodilla antes de los movimientos pesados."
     },
     {
       id: "d3_e2",
       name: "2. Prensa inclinada — Cuádriceps y Glúteo",
       calSets: 0, sets: 3, reps: "10", defaultWeight: 80, rest: 120,
+      keywords: ["prensa", "prensa inclinada"],
       tip: "Baja profundo sin despegar el sacro del respaldo y empuja con toda la planta del pie."
     },
     {
       id: "d3_e3",
       name: "3. Zancadas mancuerna — Cuádriceps y Glúteo Mayor",
       calSets: 0, sets: 3, reps: "12", defaultWeight: 10, rest: 120,
+      keywords: ["zancadas", "zancada", "bulgara"],
       tip: "Paso amplio y estable; mantén el torso erguido y empuja con el talón delantero."
     },
     {
       id: "d3_e4",
       name: "4. Máquina hack — Cuádriceps (Enfoque Vasto Externo)",
       calSets: 0, sets: 3, reps: "12", defaultWeight: 40, rest: 120,
+      keywords: ["hack", "maquina hack"],
       tip: "Espalda y cabeza bien apoyadas; controla la bajada en 2-3 segundos."
     },
     {
@@ -876,30 +882,34 @@ var baseRoutines = {
       name: "5. Femoral sentado — Isquiosurales (CAL)",
       calSets: 2, calReps: "25", calWeight: 15, calRest: 60,
       sets: 4, reps: "10", defaultWeight: 30, rest: 90,
+      keywords: ["femoral sentado", "curl femoral"],
       tip: "Ajusta bien el rodillo sobre los muslos para fijar la pelvis y aislar el femoral."
     },
     {
       id: "d3_e6",
       name: "6. Femoral de pie a 1 pierna — Isquiosurales Unilateral",
       calSets: 0, sets: 3, reps: "12", defaultWeight: 15, rest: 90,
+      keywords: ["femoral de pie", "1 pierna", "unilateral", "femoral tumbado"],
       tip: "Cadera pegada al apoyo frontal sin arquear la espalda al subir el talón."
     },
     {
       id: "d3_e7",
       name: "7. Abductores en máquina (abrir) — Glúteo Medio y Mayor",
       calSets: 0, sets: 3, reps: "15", defaultWeight: 35, rest: 90,
+      keywords: ["abductores", "abductor", "abrir", "hip thrust"],
       tip: "Inclina ligeramente el torso hacia delante para focalizar mejor el glúteo medio."
     },
     {
       id: "d3_e8",
-      name: "8. Gemelo sentado + Abdominales — Sóleo y Core",
+      name: "8. Gemelo sentado — Sóleo y Pantorrilla",
       calSets: 0, sets: 3, reps: "15", defaultWeight: 30, rest: 90,
-      tip: "Pausa de 1–2 segundos abajo en gemelo y cierra con trabajo controlado de abdomen."
+      keywords: ["gemelo sentado", "gemelo", "gemelos"],
+      tip: "Segunda sesión semanal de pantorrilla bien espaciada respecto al Día 1; pausa 1–2s abajo."
     }
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v61_data";
+var STORAGE_KEY = "vitalgym_pro_v63_data";
 var appState = { sessions: {}, lastWeights: {} };
 var videoBlobMap = {};
 var db = null;
@@ -915,7 +925,16 @@ var timerState = {
   realStartTs: {}
 };
 
-// BLOQUEO DE NAVEGACIÓN ATRÁS ACCIDENTAL AL OCULTAR TECLADO
+function normalizeStr(s) {
+  return (s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function setupBackLock() {
   try {
     history.pushState({ locked: true }, "", location.href);
@@ -940,7 +959,7 @@ function lockPortraitOrientation() {
   } catch (e) {}
 }
 
-// 2. INDEXEDDB PARA VÍDEOS LOCALES PERSISTENTES
+// 2. INDEXEDDB Y EMPAREJAMIENTO INTELIGENTE POR NOMBRE (PRIORIDAD SOBRE NÚMEROS ANTIGUOS)
 function initDB() {
   if (!window.indexedDB) return;
   var req = indexedDB.open("VitalGymVideosDB", 1);
@@ -959,6 +978,7 @@ function initDB() {
       for (var i = 0; i < list.length; i++) {
         videoBlobMap[list[i].id] = URL.createObjectURL(list[i].blob);
       }
+      loadDayData();
     };
   };
 }
@@ -972,24 +992,56 @@ function saveVideoToDB(exId, file) {
 
 function loadVideoFiles(files) {
   if (!files || !files.length) return;
-  var matched = 0;
   var allEx = baseRoutines["1"].concat(baseRoutines["2"], baseRoutines["3"]);
+  var fileList = [];
   for (var i = 0; i < files.length; i++) {
     var f = files[i];
-    var fname = f.name.toLowerCase();
-    for (var j = 0; j < allEx.length; j++) {
-      var ex = allEx[j];
+    if (f.type.indexOf("video") !== -1 || /\.(mp4|mov|webm|mkv|avi)$/i.test(f.name)) {
+      fileList.push({ file: f, norm: normalizeStr(f.name.replace(/\.[^/.]+$/, "")) });
+    }
+  }
+
+  var matchedCount = 0;
+  for (var j = 0; j < allEx.length; j++) {
+    var ex = allEx[j];
+    var bestFile = null;
+
+    // Paso 1: Emparejamiento por palabras clave del nombre (funciona aunque cambiara de día o número)
+    if (ex.keywords && ex.keywords.length) {
+      for (var k = 0; k < ex.keywords.length; k++) {
+        var kw = normalizeStr(ex.keywords[k]);
+        for (var m = 0; m < fileList.length; m++) {
+          if (fileList[m].norm.indexOf(kw) !== -1) {
+            bestFile = fileList[m].file;
+            break;
+          }
+        }
+        if (bestFile) break;
+      }
+    }
+
+    // Paso 2: Respaldo por código numérico exacto (01.01, d1_e1, etc.)
+    if (!bestFile) {
       var dayNum = "0" + ex.id.charAt(1);
       var exNum = ex.id.split("_e")[1];
       var padEx = exNum.length === 1 ? "0" + exNum : exNum;
-      if (fname.indexOf(ex.id) !== -1 || fname.indexOf(dayNum + "." + padEx) !== -1 || fname.indexOf(dayNum + "_" + padEx) !== -1) {
-        saveVideoToDB(ex.id, f);
-        matched++;
-        break;
+      for (var n = 0; n < fileList.length; n++) {
+        var rawLow = fileList[n].file.name.toLowerCase();
+        if (rawLow.indexOf(ex.id) !== -1 || rawLow.indexOf(dayNum + "." + padEx) !== -1 || rawLow.indexOf(dayNum + "_" + padEx) !== -1) {
+          bestFile = fileList[n].file;
+          break;
+        }
       }
     }
+
+    if (bestFile) {
+      saveVideoToDB(ex.id, bestFile);
+      matchedCount++;
+    }
   }
-  alert("Vídeos vinculados correctamente: " + matched + " archivos.");
+
+  loadDayData();
+  alert("✅ Vídeos vinculados automáticamente: " + matchedCount + " de " + allEx.length + " ejercicios.");
 }
 
 function pickSingleVideo(exId) {
@@ -999,6 +1051,7 @@ function pickSingleVideo(exId) {
   inp.onchange = function() {
     if (inp.files && inp.files[0]) {
       saveVideoToDB(exId, inp.files[0]);
+      loadDayData();
       openVideoInCard(exId);
     }
   };
@@ -1080,7 +1133,7 @@ function toggleFS() {
   }
 }
 
-// 4. CARGA Y RENDERIZADO DE EJERCICIOS (C1, C2 + S1..S4 + RIR / INFO)
+// 4. RENDERIZADO DE EJERCICIOS
 function loadStorage() {
   try {
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -1190,6 +1243,7 @@ function loadDayData() {
         '</div>';
     }
 
+    var hasVid = !!videoBlobMap[ex.id];
     var card = document.createElement("div");
     card.className = "ex-card" + (timerState.activeExId === ex.id ? " active-card" : "");
     card.id = "card_" + ex.id;
@@ -1201,7 +1255,7 @@ function loadDayData() {
 
       '<div class="action-strip">' +
         '<button class="btn-start ' + (isAllDone ? 'done' : '') + '" onclick="handleStartClick(\'' + ex.id + '\')">' + startBtnText + '</button>' +
-        '<button class="btn-video" onclick="toggleVideo(\'' + ex.id + '\')">▶ Vídeo</button>' +
+        '<button class="btn-video ' + (hasVid ? 'has-vid' : '') + '" onclick="toggleVideo(\'' + ex.id + '\')">' + (hasVid ? '▶ Vídeo' : '📁 Vídeo') + '</button>' +
         '<div class="series-badge">Series: ' + doneCount + '/' + totalRows + '</div>' +
       '</div>' +
 
@@ -1247,7 +1301,6 @@ function autoGrow(el) {
   el.style.height = el.scrollHeight + "px";
 }
 
-// 5. EDICIÓN DE SERIES, PESO, REPS Y RIR
 function findExById(exId) {
   var all = baseRoutines["1"].concat(baseRoutines["2"], baseRoutines["3"]);
   for (var i = 0; i < all.length; i++) if (all[i].id === exId) return all[i];
@@ -1295,7 +1348,7 @@ function updateNotes(exId, val) {
   saveStorage();
 }
 
-// 6. CRONÓMETRO INTEGRADO
+// 5. CRONÓMETRO INTEGRADO
 function fmtTime(sec) {
   var s = Math.max(0, Math.floor(sec));
   var m = Math.floor(s / 60);
@@ -1492,7 +1545,7 @@ function renderTimerUI() {
   }
 }
 
-// 7. VÍDEO INTEGRADO POR EJERCICIO
+// 6. VÍDEO INTEGRADO
 function toggleVideo(exId) {
   var wrap = document.getElementById("vidWrap_" + exId);
   var player = document.getElementById("vidPlayer_" + exId);
@@ -1526,7 +1579,7 @@ function fullscreenVideo(exId) {
   else if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
 }
 
-// 8. GUARDADO, HISTORIAL Y SALIDA DEFINITIVA
+// 7. GUARDADO, HISTORIAL Y SALIDA
 function saveWorkout() {
   saveStorage();
   alert("✅ Sesión guardada correctamente en el historial.");
@@ -1627,7 +1680,6 @@ function clearHistory() {
   }
 }
 
-// INICIALIZACIÓN INMEDIATA
 (function initApp() {
   var d = new Date();
   var yyyy = d.getFullYear();
@@ -1640,7 +1692,7 @@ function clearHistory() {
   setupBackLock();
   lockPortraitOrientation();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=62").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=63").catch(function(){});
   }
 })();
 </script>
