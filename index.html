@@ -4,8 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#1a0c02">
-<title>Mi Rutina Pro</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bayonas VitalGym">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mi Rutina Pro - Bayonas VitalGym</title>
 <link rel="icon" type="image/png" href="./icono.png">
+<link rel="apple-touch-icon" href="./icono.png">
 <link rel="manifest" href="./manifest.json">
 <style>
   :root {
@@ -26,30 +31,108 @@
   body {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: var(--bg-main);
+    background-image: linear-gradient(rgba(10, 5, 1, 0.88), rgba(20, 10, 2, 0.94)), url('./icono.png');
+    background-repeat: repeat-y;
+    background-position: center top;
+    background-size: 100% auto;
     color: var(--text-main);
     margin: 0;
-    padding: 0 10px 80px 10px;
+    padding: 8px 10px 80px 10px;
+  }
+
+  /* BOTÓN MAXIMIZAR INVISIBLE ESQUINA SUPERIOR IZQUIERDA */
+  .btn-fullscreen {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.08);
+    border: none;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 950;
+  }
+
+  /* CABECERA CUADRADA CON IMAGEN BAYONAS VITALGYM Y BOTONES ALINEADOS ABAJO */
+  .logo-container {
+    width: 100%;
+    aspect-ratio: 1 / 1.12;
+    margin-bottom: 10px;
+    border-radius: 16px;
+    border: 2px solid var(--accent-bright);
+    box-shadow: 0 4px 20px rgba(253, 94, 9, 0.4);
+    overflow: hidden;
+    background-color: #050201;
+    position: relative;
+  }
+  .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .header-actions-left {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 5;
+  }
+  .header-actions-right {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    z-index: 5;
+  }
+  .btn-banner-vid {
+    background: rgba(15, 7, 2, 0.88);
+    color: #fdba74;
+    border: 1.5px solid var(--accent-bright);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.85);
+  }
+  .btn-banner-exit {
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    color: #fff;
+    border: 1.5px solid #f87171;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.85);
   }
 
   /* REPRODUCTOR SUPERIOR FIJO */
   .player-bar {
     position: sticky;
-    top: 0;
+    top: 4px;
     z-index: 900;
-    background: linear-gradient(180deg, #1f0e04 0%, #120702 100%);
-    border: 1.5px solid var(--border);
-    border-top: none;
-    border-radius: 0 0 14px 14px;
+    background: linear-gradient(180deg, rgba(31, 14, 4, 0.97) 0%, rgba(18, 7, 2, 0.97) 100%);
+    border: 1.5px solid var(--accent-bright);
+    border-radius: 14px;
     padding: 8px 10px;
     margin-bottom: 10px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.85);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.9);
   }
   .player-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .marquee-wrap {
     flex: 1;
@@ -111,7 +194,7 @@
 
   /* CABECERA FECHA Y BLOQUE */
   .header-card {
-    background: var(--bg-card);
+    background: rgba(25, 11, 3, 0.95);
     border: 1.5px solid var(--border);
     border-radius: 14px;
     padding: 10px 12px;
@@ -144,7 +227,7 @@
 
   /* TARJETA DE EJERCICIO */
   .ex-card {
-    background: linear-gradient(160deg, #1e0d04 0%, #110602 100%);
+    background: linear-gradient(160deg, rgba(30, 13, 4, 0.96) 0%, rgba(17, 6, 2, 0.96) 100%);
     border: 1.5px solid var(--border);
     border-radius: 14px;
     padding: 12px;
@@ -173,7 +256,7 @@
 
   /* RECUADRO TIP */
   .tip-box {
-    background: rgba(30, 41, 59, 0.45);
+    background: rgba(30, 41, 59, 0.55);
     border-left: 3px solid var(--blue);
     border-radius: 8px;
     padding: 7px 10px;
@@ -292,7 +375,7 @@
     cursor: pointer;
   }
 
-  /* REPRODUCTOR DE VÍDEO INTEGRADO (VERTICAL U HORIZONTAL) */
+  /* REPRODUCTOR DE VÍDEO INTEGRADO */
   .video-wrap {
     display: none;
     margin: 0 -12px 10px -12px;
@@ -448,14 +531,14 @@
   /* BARRA INFERIOR DE ACCIONES */
   .bottom-actions {
     display: grid;
-    grid-template-columns: 1.2fr 1fr 0.9fr 0.8fr;
-    gap: 6px;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 10px;
     margin-top: 14px;
   }
   .btn-footer {
     border-radius: 11px;
-    padding: 12px 4px;
-    font-size: 12px;
+    padding: 13px 8px;
+    font-size: 14px;
     font-weight: 800;
     cursor: pointer;
     border: 1.5px solid;
@@ -464,8 +547,39 @@
   }
   .btn-save { background: linear-gradient(135deg, #16a34a, #14532d); border-color: var(--green); }
   .btn-hist { background: linear-gradient(135deg, #ea580c, #7c2d12); border-color: var(--accent-bright); }
-  .btn-vid-folder { background: #1e293b; border-color: var(--blue); color: #bae6fd; }
-  .btn-exit { background: #27272a; border-color: #52525b; color: #e4e4e7; }
+
+  /* AVISO FLOTANTE BLOQUEO ATRÁS */
+  .lock-toast {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 8, 2, 0.96);
+    color: #fbbf24;
+    border: 1.5px solid var(--accent-bright);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    z-index: 1200;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.9);
+    white-space: nowrap;
+  }
+
+  /* PANTALLA DE SALIDA */
+  .exit-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0d0602;
+    z-index: 2000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
 
   /* MODAL HISTORIAL */
   .modal-bg {
@@ -503,14 +617,30 @@
 </head>
 <body>
 
-<!-- REPRODUCTOR SUPERIOR -->
+<button class="btn-fullscreen" onclick="toggleFS()" title="Maximizar">⛶</button>
+
+<!-- CABECERA CON IMAGEN BAYONAS VITALGYM Y BOTONES ALINEADOS ABAJO -->
+<div class="logo-container">
+  <img src="./icono.png" class="logo-img" alt="Bayonas VitalGym">
+  <div class="header-actions-left">
+    <button type="button" class="btn-banner-vid" onclick="document.getElementById('videoFolderInput').click()">
+      🎬 VÍDEOS
+    </button>
+  </div>
+  <div class="header-actions-right">
+    <button type="button" class="btn-banner-exit" onclick="exitAndSave()">
+      🚪 Salir
+    </button>
+  </div>
+</div>
+
+<!-- REPRODUCTOR SUPERIOR STICKY -->
 <div class="player-bar" id="topPlayer">
   <div class="player-top">
     <span style="font-size:16px;">🎵</span>
     <div class="marquee-wrap">
       <div class="song-title" id="songTitle">Reproductor de Música</div>
     </div>
-    <button class="p-btn" onclick="toggleFS()" title="Pantalla completa" style="padding:5px 8px;">⛶</button>
   </div>
 
   <!-- VOLUMEN POR ENCIMA DE LOS CONTROLES -->
@@ -563,10 +693,24 @@
 
 <!-- BOTONES INFERIORES -->
 <div class="bottom-actions">
-  <button class="btn-footer btn-save" onclick="saveWorkout()">💾 Guardar</button>
+  <button class="btn-footer btn-save" onclick="saveWorkout()">💾 Guardar Sesión</button>
   <button class="btn-footer btn-hist" onclick="openHistory()">📊 Historial</button>
-  <button class="btn-footer btn-vid-folder" onclick="document.getElementById('videoFolderInput').click()">🎬 Vídeos</button>
-  <button class="btn-footer btn-exit" onclick="exitApp()">🚪 Salir</button>
+</div>
+
+<!-- AVISO BLOQUEO ATRÁS -->
+<div class="lock-toast" id="lockToast">🔒 Bloqueado: usa el botón "🚪 Salir" para cerrar</div>
+
+<!-- PANTALLA DE SALIDA -->
+<div id="exitScreen" class="exit-screen">
+  <div style="font-size: 48px; margin-bottom: 12px;">✅</div>
+  <h2 style="color: #fd5e09; margin: 0 0 10px 0;">Sesión Guardada</h2>
+  <p style="color: #a1a1aa; font-size: 15px; max-width: 320px; line-height: 1.5; margin-bottom: 24px;">
+    Ya puedes pulsar el botón <strong>Atrás</strong> de tu móvil o el botón inferior para salir definitivamente.
+  </p>
+  <div style="display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 260px;">
+    <button type="button" class="btn-footer btn-banner-exit" style="justify-content:center; padding:14px;" onclick="forceExitNow()">🚪 Salir Definitivamente</button>
+    <button type="button" class="btn-footer btn-hist" onclick="reopenApp()">↩️ Volver al Entreno</button>
+  </div>
 </div>
 
 <!-- MODAL HISTORIAL -->
@@ -759,16 +903,42 @@ var STORAGE_KEY = "vitalgym_pro_v61_data";
 var appState = { sessions: {}, lastWeights: {} };
 var videoBlobMap = {};
 var db = null;
+var allowAppExit = false;
 
 var timerState = {
   activeExId: null,
-  mode: null, // 'work' | 'rest' | 'prep'
+  mode: null,
   rowIdx: 0,
   seconds: 0,
   interval: null,
   workAccumulated: {},
   realStartTs: {}
 };
+
+// BLOQUEO DE NAVEGACIÓN ATRÁS ACCIDENTAL AL OCULTAR TECLADO
+function setupBackLock() {
+  try {
+    history.pushState({ locked: true }, "", location.href);
+    window.addEventListener("popstate", function() {
+      if (!allowAppExit) {
+        history.pushState({ locked: true }, "", location.href);
+        var toast = document.getElementById("lockToast");
+        if (toast) {
+          toast.style.display = "block";
+          setTimeout(function() { toast.style.display = "none"; }, 2500);
+        }
+      }
+    });
+  } catch (e) {}
+}
+
+function lockPortraitOrientation() {
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock("portrait").catch(function(){});
+    }
+  } catch (e) {}
+}
 
 // 2. INDEXEDDB PARA VÍDEOS LOCALES PERSISTENTES
 function initDB() {
@@ -1125,7 +1295,7 @@ function updateNotes(exId, val) {
   saveStorage();
 }
 
-// 6. CRONÓMETRO INTEGRADO (DESCANSO EXACTO + 120s ENTRE EJERCICIOS)
+// 6. CRONÓMETRO INTEGRADO
 function fmtTime(sec) {
   var s = Math.max(0, Math.floor(sec));
   var m = Math.floor(s / 60);
@@ -1152,6 +1322,7 @@ function exitVideoFullscreenIfActive() {
     for (var i = 0; i < vids.length; i++) {
       if (vids[i].webkitExitFullscreen) vids[i].webkitExitFullscreen();
     }
+    lockPortraitOrientation();
   } catch (e) {}
 }
 
@@ -1173,7 +1344,6 @@ function handleStartClick(exId) {
     if (i === rec.rows.length - 1) nextIdx = 0;
   }
 
-  // Si estamos en descanso de este ejercicio y pulsas iniciar antes de que termine -> modo colocación
   if (timerState.activeExId === exId && timerState.mode === "rest" && timerState.seconds > 0) {
     timerState.mode = "prep";
     timerState.rowIdx = nextIdx;
@@ -1217,11 +1387,9 @@ function handleTimerMain(exId) {
     loadDayData();
 
     if (timerState.rowIdx + 1 < rec.rows.length) {
-      // Descanso entre series del mismo ejercicio: 60s si era Cal, o ex.rest (90s/120s) si era efectiva
       var restTime = curRow.isCal ? (ex.calRest || 60) : ex.rest;
       startRest(exId, timerState.rowIdx + 1, restTime);
     } else {
-      // Ejercicio completado -> guardar tiempos y pasar al siguiente ejercicio con 120s fijos de descanso
       rec.workSecs = timerState.workAccumulated[exId] || 0;
       rec.realSecs = timerState.realStartTs[exId] ? Math.round((Date.now() - timerState.realStartTs[exId]) / 1000) : rec.workSecs;
       saveStorage();
@@ -1233,13 +1401,12 @@ function handleTimerMain(exId) {
       for (var i = 0; i < list.length; i++) if (list[i].id === exId) curPos = i;
       if (curPos !== -1 && curPos + 1 < list.length) {
         var nextEx = list[curPos + 1];
-        startRest(nextEx.id, 0, 120); // 120s fijos entre ejercicios
+        startRest(nextEx.id, 0, 120);
       } else {
         cancelTimer();
       }
     }
   } else {
-    // Saltar descanso/preparación y arrancar directamente a 00:00 sin acumular segundos
     startWorkRow(exId, timerState.rowIdx);
   }
 }
@@ -1346,19 +1513,51 @@ function openVideoInCard(exId) {
   }
   player.src = videoBlobMap[exId];
   wrap.style.display = "block";
+  scrollToCard(exId);
   player.play().catch(function(){});
 }
 
 function fullscreenVideo(exId) {
   var player = document.getElementById("vidPlayer_" + exId);
+  try {
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  } catch (e) {}
   if (player.requestFullscreen) player.requestFullscreen();
   else if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
 }
 
-// 8. GUARDADO, HISTORIAL Y SALIDA
+// 8. GUARDADO, HISTORIAL Y SALIDA DEFINITIVA
 function saveWorkout() {
   saveStorage();
   alert("✅ Sesión guardada correctamente en el historial.");
+}
+
+function exitAndSave() {
+  allowAppExit = true;
+  clearInterval(timerState.interval);
+  saveStorage();
+  if (audio) audio.pause();
+  var exitScreen = document.getElementById("exitScreen");
+  if (exitScreen) exitScreen.style.display = "flex";
+  forceExitNow();
+}
+
+function forceExitNow() {
+  allowAppExit = true;
+  try { window.close(); } catch (e) {}
+  setTimeout(function() {
+    try {
+      if (window.history.length > 2) window.history.go(-2);
+      else window.history.back();
+    } catch (e) {}
+  }, 100);
+}
+
+function reopenApp() {
+  allowAppExit = false;
+  var exitScreen = document.getElementById("exitScreen");
+  if (exitScreen) exitScreen.style.display = "none";
+  setupBackLock();
 }
 
 function openHistory() {
@@ -1428,17 +1627,6 @@ function clearHistory() {
   }
 }
 
-function exitApp() {
-  saveStorage();
-  try { window.close(); } catch (e) {}
-  document.body.innerHTML =
-    '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:90vh;text-align:center;padding:20px;">' +
-      '<h2 style="color:#22c55e;">✅ Sesión guardada</h2>' +
-      '<p style="color:#a1a1aa;margin-bottom:20px;">Ya puedes cerrar esta pestaña o minimizar la app.</p>' +
-      '<button onclick="location.reload()" style="background:#ea580c;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:15px;">Volver a entrar</button>' +
-    '</div>';
-}
-
 // INICIALIZACIÓN INMEDIATA
 (function initApp() {
   var d = new Date();
@@ -1449,8 +1637,10 @@ function exitApp() {
   loadStorage();
   initDB();
   loadDayData();
+  setupBackLock();
+  lockPortraitOrientation();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=61").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=62").catch(function(){});
   }
 })();
 </script>
