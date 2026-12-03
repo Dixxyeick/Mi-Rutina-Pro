@@ -955,13 +955,16 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v71_data";
+var STORAGE_KEY = "vitalgym_pro_v72_data";
 var PREP_SECONDS = 15;
+var RETURN_SCROLL_MS = 4000;
 var appState = { sessions: {}, lastWeights: {} };
 var videoBlobMap = {};
 var db = null;
 var allowAppExit = false;
 var editingSessionKey = null;
+var returnScrollTimer = null;
+var programScrolling = false;
 
 var timerState = {
   activeExId: null,
@@ -1421,7 +1424,7 @@ function updateNotes(exId, val) {
   saveStorage();
 }
 
-// 5. CRONÓMETRO INTEGRADO: AMARILLO AL ACTIVAR "EMPEZAR ANTES" + REGRESIVO HASTA 0 + PITIDO E INICIO DE SERIE
+// 5. CRONÓMETRO INTEGRADO + RETORNO DEL SCROLL AL EJERCICIO A LOS 4 SEGUNDOS
 function fmtTime(sec) {
   var s = Math.max(0, Math.floor(sec));
   var m = Math.floor(s / 60);
@@ -1457,13 +1460,42 @@ function closeAllOpenVideos() {
   } catch (e) {}
 }
 
+function clearReturnScrollTimer() {
+  if (returnScrollTimer) {
+    clearTimeout(returnScrollTimer);
+    returnScrollTimer = null;
+  }
+}
+
 function scrollToTarget(el, offsetExtra) {
   var player = document.getElementById("topPlayer");
   if (!el) return;
   var offset = (player ? player.offsetHeight : 110) + (offsetExtra || 8);
   el.style.scrollMarginTop = offset + "px";
+  programScrolling = true;
   el.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(function() { programScrolling = false; }, 650);
 }
+
+function scheduleReturnToExercise(exId) {
+  clearReturnScrollTimer();
+  if (!exId) return;
+  returnScrollTimer = setTimeout(function() {
+    returnScrollTimer = null;
+    var card = document.getElementById("card_" + exId);
+    if (card && timerState.activeExId === exId && timerState.mode) {
+      scrollToTarget(card, 8);
+    }
+  }, RETURN_SCROLL_MS);
+}
+
+window.addEventListener("touchstart", function() {
+  if (!programScrolling) clearReturnScrollTimer();
+}, { passive: true });
+
+window.addEventListener("wheel", function() {
+  if (!programScrolling) clearReturnScrollTimer();
+}, { passive: true });
 
 function runRestCountdown(exId, upcomingRowIdx, restSecs, startWorkOnZero) {
   clearInterval(timerState.interval);
@@ -1476,6 +1508,7 @@ function runRestCountdown(exId, upcomingRowIdx, restSecs, startWorkOnZero) {
   highlightActiveCard(exId);
   renderTimerUI();
   scrollToTarget(document.getElementById("timerBox_" + exId) || document.getElementById("card_" + exId), 12);
+  scheduleReturnToExercise(exId);
 
   if (timerState.seconds <= 0) {
     beep();
@@ -1509,8 +1542,6 @@ function handleStartClick(exId) {
     if (i === rec.rows.length - 1) nextIdx = 0;
   }
 
-  // Si hay descanso en curso o trabajo en curso con cuenta regresiva activa:
-  // pasa a amarillo (startWorkOnZero = true), mantiene lo que falte en regresivo y al llegar a 0 pita y empieza la serie.
   if (timerState.mode === "rest" && timerState.seconds > 0) {
     closeAllOpenVideos();
     runRestCountdown(exId, nextIdx, timerState.seconds, true);
@@ -1535,6 +1566,7 @@ function startPrepCountdown(exId, rowIdx) {
   highlightActiveCard(exId);
   renderTimerUI();
   scrollToTarget(document.getElementById("timerBox_" + exId) || document.getElementById("card_" + exId), 12);
+  scheduleReturnToExercise(exId);
 
   timerState.interval = setInterval(function() {
     timerState.seconds--;
@@ -1562,6 +1594,7 @@ function startWorkRow(exId, rowIdx) {
   highlightActiveCard(exId);
   renderTimerUI();
   scrollToTarget(document.getElementById("timerBox_" + exId) || document.getElementById("card_" + exId), 12);
+  scheduleReturnToExercise(exId);
 
   timerState.interval = setInterval(function() {
     timerState.seconds++;
@@ -1607,7 +1640,6 @@ function handleTimerMain(exId) {
       }
     }
   } else {
-    // Empezar antes: cambia a amarillo, mantiene el tiempo restante en regresivo y al llegar a 0 pita y empieza la serie
     runRestCountdown(exId, timerState.rowIdx, timerState.seconds, true);
   }
 }
@@ -1617,6 +1649,7 @@ function startRest(exId, upcomingRowIdx, restSecs) {
 }
 
 function cancelTimer() {
+  clearReturnScrollTimer();
   clearInterval(timerState.interval);
   timerState.activeExId = null;
   timerState.mode = null;
@@ -1729,6 +1762,7 @@ function saveWorkout() {
 
 function exitAndSave() {
   allowAppExit = true;
+  clearReturnScrollTimer();
   clearInterval(timerState.interval);
   if (document.getElementById("daySelect").value) {
     saveStorage();
@@ -2008,7 +2042,7 @@ function clearHistory() {
   setupBackLock();
   lockPortraitOrientation();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=71").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=72").catch(function(){});
   }
 })();
 </script>
