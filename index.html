@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a0c02">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bayonas VitalGym">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Bayonas VitalGym - Mi Rutina Pro</title>
+
+<link rel="icon" type="image/png" href="./icono.png">
+<link rel="apple-touch-icon" href="./icono.png">
+<link rel="manifest" href="./manifest.json">
+
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #0d0602;
+    background-image: linear-gradient(rgba(10, 5, 1, 0.88), rgba(20, 10, 2, 0.94)), url('./icono.png');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    background-attachment: fixed;
+    color: #f8fafc;
+    margin: 0;
+    padding: 12px;
+    padding-bottom: 60px;
+  }
+
+  .btn-fullscreen {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    background: rgba(13, 6, 2, 0.65);
+    color: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(253, 94, 9, 0.35);
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 200;
+  }
+
+  /* HEADER BANNER */
+  .logo-container {
+    width: 100%;
+    aspect-ratio: 1 / 1.05;
+    max-height: 380px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    border: 2px solid #fd5e09;
+    box-shadow: 0 4px 20px rgba(253, 94, 9, 0.35);
+    overflow: hidden;
+    background-color: #050201;
+    position: relative;
+  }
+  .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .header-actions-left {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    z-index: 2;
+  }
+  .header-actions-right {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    z-index: 2;
+  }
+  .btn-vid-load {
+    background: linear-gradient(135deg, #15803d, #14532d);
+    border: 1.5px solid #22c55e;
+    color: #fff;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.7);
+  }
+  .btn-exit {
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    border: 1.5px solid #f87171;
+    color: #fff;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.7);
+  }
+
+  /* STICKY MUSIC PLAYER */
+  .music-player {
+    position: sticky;
+    top: 6px;
+    z-index: 150;
+    background: linear-gradient(145deg, rgba(28, 13, 3, 0.97), rgba(12, 5, 1, 0.98));
+    border: 1.5px solid #fd5e09;
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+  }
+  .music-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .music-icon { font-size: 16px; flex-shrink: 0; }
+  .marquee-wrap {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .music-track-name {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fd5e09;
+  }
+  .vol-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: #f97316;
+    font-weight: 700;
+  }
+  .vol-row input[type="range"] {
+    flex: 1;
+    accent-color: #fd5e09;
+    height: 6px;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  .music-controls {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .m-btn {
+    background: #1f0f04;
+    border: 1px solid #7c2d12;
+    color: #fd5e09;
+    border-radius: 8px;
+    padding: 7px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .m-btn:active { background: #fd5e09; color: #000; }
+  .seek-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #cbd5e1;
+    font-variant-numeric: tabular-nums;
+  }
+  .seek-row input[type="range"] {
+    flex: 1;
+    accent-color: #38bdf8;
+    height: 6px;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  /* CARDS & CONTROLS */
+  .card {
+    background: linear-gradient(145deg, rgba(31, 15, 4, 0.95), rgba(13, 6, 2, 0.96));
+    padding: 14px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    border: 1.5px solid #7c2d12;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.85), 0 4px 10px rgba(0,0,0,0.75);
+  }
+  label {
+    font-size: 11px;
+    color: #f97316;
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  select, input[type="date"], input[type="text"], input[type="number"] {
+    background-color: #050201;
+    color: #fff;
+    border: 1.5px solid #7c2d12;
+    padding: 10px;
+    border-radius: 10px;
+    width: 100%;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  select:focus, input:focus { border-color: #fd5e09; outline: none; }
+
+  /* EXERCISE CARD */
+  .ex-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fd5e09;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .ex-sub {
+    font-size: 12px;
+    color: #fbbf24;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .ex-sub span { color: #38bdf8; }
+  .ex-tip {
+    background: rgba(15, 23, 42, 0.75);
+    border-left: 3px solid #38bdf8;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #e2e8f0;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+  .ex-action-bar {
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .btn-timer {
+    background: linear-gradient(135deg, #291406, #1a0c02);
+    border: 1.5px solid #9a3412;
+    color: #fed7aa;
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-timer.running {
+    background: linear-gradient(135deg, #0369a1, #0c4a6e);
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .btn-video {
+    background: linear-gradient(135deg, #431407, #1c0a02);
+    border: 1.5px solid #ea580c;
+    color: #fdba74;
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-video.has-vid {
+    border-color: #22c55e;
+    color: #86efac;
+  }
+  .series-badge {
+    background: rgba(120, 53, 15, 0.35);
+    border: 1.5px solid #92400e;
+    color: #fde68a;
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  /* SERIES TABLE */
+  .series-header {
+    display: grid;
+    grid-template-columns: 46px 1.4fr 0.85fr 0.85fr;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #f97316;
+    text-align: center;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .series-row {
+    display: grid;
+    grid-template-columns: 46px 1.4fr 0.85fr 0.85fr;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .set-pill {
+    height: 40px;
+    border-radius: 9px;
+    border: 1.5px solid #9a3412;
+    background: #140802;
+    color: #fd5e09;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .set-pill.cal {
+    border-color: #0284c7;
+    color: #38bdf8;
+    background: #081826;
+  }
+  .set-pill.done {
+    background: #15803d !important;
+    border-color: #22c55e !important;
+    color: #fff !important;
+  }
+  .weight-ctrl {
+    display: flex;
+    align-items: center;
+    background: #050201;
+    border: 1.5px solid #7c2d12;
+    border-radius: 9px;
+    height: 40px;
+    overflow: hidden;
+  }
+  .weight-ctrl button {
+    width: 30px;
+    height: 100%;
+    background: #1f0f04;
+    border: none;
+    color: #fd5e09;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .weight-ctrl input {
+    border: none;
+    background: transparent;
+    color: #fb923c;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 2px;
+    height: 100%;
+  }
+  .cell-input {
+    height: 40px !important;
+    text-align: center;
+    padding: 4px !important;
+    font-size: 14px !important;
+  }
+  .notes-box { margin-top: 8px; }
+
+  /* BOTTOM BUTTONS */
+  .btn {
+    background: linear-gradient(135deg, #ea580c, #7c2d12);
+    color: white;
+    border: 2px solid #fd5e09;
+    padding: 13px;
+    border-radius: 12px;
+    font-weight: 800;
+    width: 100%;
+    cursor: pointer;
+    font-size: 15px;
+    text-shadow: 1px 1px 2px #000;
+  }
+  .btn-save { background: linear-gradient(135deg, #15803d, #14532d); border-color: #22c55e; }
+  .footer-lema {
+    text-align: center;
+    color: #fd5e09;
+    font-weight: 800;
+    font-size: 12px;
+    margin-top: 22px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  /* MODALS */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.94);
+    z-index: 300;
+    padding: 14px;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-content {
+    background: #0c0401;
+    border: 2px solid #fd5e09;
+    border-radius: 16px;
+    padding: 16px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .tab-btn {
+    background: #050201;
+    border: 1.5px solid #7c2d12;
+    color: #a1a1aa;
+    padding: 9px 6px;
+    border-radius: 9px;
+    font-weight: 800;
+    cursor: pointer;
+    flex: 1;
+    font-size: 12px;
+  }
+  .tab-btn.active { background: #fd5e09; color: #fff; border-color: #ea580c; }
+  .chart-box {
+    background: #050201;
+    border: 1.5px solid #7c2d12;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: 190px; display: block; }
+  video { width: 100%; max-height: 62vh; border-radius: 12px; background: #000; }
+</style>
+</head>
+<body>
+
+<button class="btn-fullscreen" id="btnFullscreen" title="Pantalla completa">⛶</button>
+
+<div class="logo-container">
+  <img src="./icono.png" class="logo-img" alt="Bayonas VitalGym">
+  <div class="header-actions-left">
+    <label class="btn-vid-load">
+      🎬 CARGAR VÍDEOS
+      <input type="file" id="videoFolderInput" webkitdirectory directory multiple accept="video/*" style="display:none">
+    </label>
+  </div>
+  <div class="header-actions-right">
+    <button type="button" class="btn-exit" id="btnExit">🚪 Salir</button>
+  </div>
+</div>
+
+<!-- STICKY MUSIC PLAYER -->
+<div class="music-player">
+  <div class="music-title-row">
+    <span class="music-icon">🎵</span>
+    <div class="marquee-wrap">
+      <span class="music-track-name" id="trackTitle">Selecciona carpeta o enlace de música</span>
+    </div>
+  </div>
+  <div class="vol-row">
+    <span>Volumen:</span>
+    <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.9">
+  </div>
+  <div class="music-controls">
+    <button type="button" class="m-btn" id="btnPrevTrack">⏮</button>
+    <button type="button" class="m-btn" id="btnPlayPause">▶ Play</button>
+    <button type="button" class="m-btn" id="btnNextTrack">⏭</button>
+    <label class="m-btn" style="margin:0; color:#fde047;">
+      📁 CARPETA
+      <input type="file" id="audioFolderInput" webkitdirectory directory multiple accept="audio/*" style="display:none">
+    </label>
+    <button type="button" class="m-btn" id="btnAudioLink" style="color:#e2e8f0;">🔗 Enlace</button>
+  </div>
+  <div class="seek-row">
+    <span id="timeCur">00:00</span>
+    <input type="range" id="seekSlider" min="0" max="100" value="0">
+    <span id="timeDur">00:00</span>
+  </div>
+  <audio id="bgAudio" preload="metadata"></audio>
+</div>
+
+<!-- DATE & DAY SELECTOR -->
+<div class="card">
+  <div style="display:flex; gap:10px;">
+    <div style="flex:0.95;">
+      <label>FECHA</label>
+      <input type="date" id="sessionDate">
+    </div>
+    <div style="flex:1.35;">
+      <label>BLOQUE DE ENTRENO</label>
+      <select id="daySelect">
+        <option value="1">Día 1: Espalda, Hombro, Abd. y Gemelo</option>
+        <option value="2">Día 2: Pecho, Brazo, Lat. y Aduct.</option>
+        <option value="3">Día 3: Pierna Completa y Abdomen</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISES CONTAINER -->
+<div id="exercisesContainer"></div>
+
+<!-- BOTTOM ACTIONS -->
+<div style="display:flex; gap:10px; margin-top:16px;">
+  <button type="button" class="btn btn-save" id="btnSave" style="flex:1.4;">💾 Guardar Sesión</button>
+  <button type="button" class="btn" id="btnHistory" style="flex:1;">📊 Historial / Copia</button>
+</div>
+
+<div class="footer-lema">ENTRENA • MEJORA • EVOLUCIONA</div>
+
+<!-- HISTORY & PROGRESS MODAL -->
+<div id="historyModal" class="modal">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; font-size:17px; color:#fd5e09;">📊 Historial, Progreso y Copia</h2>
+      <button type="button" id="btnCloseModal" style="background:none; border:none; color:#fd5e09; font-size:24px; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="display:flex; gap:6px; margin-bottom:12px;">
+      <button type="button" id="tabSessions" class="tab-btn active">📅 Sesiones</button>
+      <button type="button" id="tabExercise" class="tab-btn">📈 Ejercicio</button>
+      <button type="button" id="tabGlobal" class="tab-btn">📊 Volumen</button>
+    </div>
+
+    <div id="viewSessions">
+      <div id="historyList"></div>
+    </div>
+
+    <div id="viewExercise" style="display:none;">
+      <label>Selecciona Ejercicio:</label>
+      <select id="exerciseCompareSelect" style="margin-bottom:10px;"></select>
+      <div class="chart-box">
+        <canvas id="exerciseCanvas" width="560" height="200"></canvas>
+      </div>
+      <div id="exerciseStats"></div>
+    </div>
+
+    <div id="viewGlobal" style="display:none;">
+      <div class="chart-box">
+        <canvas id="globalCanvas" width="560" height="200"></canvas>
+      </div>
+      <div id="globalStats"></div>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; margin-top:14px; border-top:1px solid #7c2d12; padding-top:12px;">
+      <label class="btn" style="width:auto; padding:9px 12px; font-size:12px; margin:0;">
+        ⬆️ Subir Progreso (CSV)
+        <input type="file" id="csvImportInput" accept=".csv,text/csv" style="display:none">
+      </label>
+      <button type="button" class="btn btn-save" id="btnExportCSV" style="width:auto; padding:9px 14px; font-size:12px;">⬇️ Exportar CSV</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO PLAYER MODAL -->
+<div id="videoModal" class="modal">
+  <div class="modal-content" style="text-align:center;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong id="videoModalTitle" style="color:#fd5e09; font-size:15px;">Vídeo Técnica</strong>
+      <button type="button" id="btnCloseVideo" style="background:none; border:none; color:#fd5e09; font-size:24px; cursor:pointer;">✕</button>
+    </div>
+    <video id="exVideoPlayer" controls loop playsinline></video>
+    <div style="margin-top:10px; display:flex; gap:8px; justify-content:center;">
+      <label class="btn" style="width:auto; padding:8px 14px; font-size:12px; margin:0;">
+        📂 Asignar vídeo manual
+        <input type="file" id="singleVideoInput" accept="video/*" style="display:none">
+      </label>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= ROUTINE DATA (GEMELO MOVED FROM DAY 3 TO DAY 1) =================
+var routines = {
+  "1": [
+    {
+      id: "d1_e1",
+      name: "1. Polea dorsal delantera — Dorsal Ancho y Espalda Alta (CAL)",
+      sub: "Cal: 2x30 | Efectivas: 4x10",
+      restInfo: "(60s cal / 120s)",
+      calRest: 60, workRest: 120,
+      tip: "Alternamos el primer tirón con el press de hombro para llegar fresco a ambos y no perder fuerza.",
+      sets: [
+        { code: "C1", cal: true, w: 20, r: 30, rir: "Cal." },
+        { code: "C2", cal: true, w: 20, r: 30, rir: "Cal." },
+        { code: "S1", cal: false, w: 30, r: 10, rir: "RIR" },
+        { code: "S2", cal: false, w: 30, r: 10, rir: "RIR" },
+        { code: "S3", cal: false, w: 35, r: 10, rir: "RIR" },
+        { code: "S4", cal: false, w: 35, r: 10, rir: "RIR" }
+      ],
+      defaultNote: "S3 35kg"
+    },
+    {
+      id: "d1_e2",
+      name: "2. Press hombro palanca — Deltoides Anterior y Medio",
+      sub: "Efectivas: 4x10",
+      restInfo: "(120s)",
+      calRest: 60, workRest: 120,
+      tip: "Controla la bajada 2 segundos sin bloquear codos arriba para mantener tensión constante.",
+      sets: [
+        { code: "S1", cal: false, w: 15, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 15, r: 10, rir: "2" },
+        { code: "S3", cal: false, w: 20, r: 10, rir: "1" },
+        { code: "S4", cal: false, w: 20, r: 10, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d1_e3",
+      name: "3. Jalón cerrado pecho — Dorsal Inferior y Redondo Mayor",
+      sub: "Efectivas: 4x10",
+      restInfo: "(120s)",
+      calRest: 60, workRest: 120,
+      tip: "Lleva los codos pegados al costado hacia la cadera sacando pecho al final.",
+      sets: [
+        { code: "S1", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S3", cal: false, w: 35, r: 10, rir: "1" },
+        { code: "S4", cal: false, w: 35, r: 10, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d1_e4",
+      name: "4. Remo sentado cerrado — Espalda Media y Romboides",
+      sub: "Efectivas: 4x10",
+      restInfo: "(120s)",
+      calRest: 60, workRest: 120,
+      tip: "Estira escápulas delante sin redondear lumbar y retrae fuerte atrás.",
+      sets: [
+        { code: "S1", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S3", cal: false, w: 35, r: 10, rir: "1" },
+        { code: "S4", cal: false, w: 35, r: 10, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d1_e5",
+      name: "5. Pájaros / Deltoides posterior — Hombro Posterior",
+      sub: "Efectivas: 4x12",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Abre los brazos como si quisieras tocar las paredes laterales sin encoger trapecio.",
+      sets: [
+        { code: "S1", cal: false, w: 15, r: 12, rir: "2" },
+        { code: "S2", cal: false, w: 15, r: 12, rir: "2" },
+        { code: "S3", cal: false, w: 20, r: 12, rir: "1" },
+        { code: "S4", cal: false, w: 20, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d1_e6",
+      name: "6. Encogimientos trapecio — Trapecio Superior",
+      sub: "Efectivas: 3x12",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Sube los hombros hacia las orejas con 1 segundo de pausa arriba.",
+      sets: [
+        { code: "S1", cal: false, w: 20, r: 12, rir: "2" },
+        { code: "S2", cal: false, w: 20, r: 12, rir: "1" },
+        { code: "S3", cal: false, w: 20, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d1_e7",
+      name: "7. Abdominales en máquina / polea — Recto Abdominal",
+      sub: "Efectivas: 3x15",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Enrolla el tronco soltando todo el aire al bajar, sin tirar de brazos.",
+      sets: [
+        { code: "S1", cal: false, w: 20, r: 15, rir: "2" },
+        { code: "S2", cal: false, w: 20, r: 15, rir: "1" },
+        { code: "S3", cal: false, w: 25, r: 15, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d1_e8",
+      name: "8. Gemelo sentado — Sóleo y Gemelo",
+      sub: "Efectivas: 3x15",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Pausa de 2 segundos abajo en máximo estiramiento para evitar rebote del tendón de Aquiles.",
+      sets: [
+        { code: "S1", cal: false, w: 30, r: 15, rir: "2" },
+        { code: "S2", cal: false, w: 30, r: 15, rir: "1" },
+        { code: "S3", cal: false, w: 35, r: 15, rir: "1" }
+      ],
+      defaultNote: ""
+    }
+  ],
+  "2": [
+    {
+      id: "d2_e1",
+      name: "1. Press inclinado — Pectoral Superior y Deltoides Anterior (CAL)",
+      sub: "Cal: 2x30 | Efectivas: 4x10",
+      restInfo: "(60s cal / 120s)",
+      calRest: 60, workRest: 120,
+      tip: "Calentamiento amplio para lubricar hombro y manguito antes de cargas efectivas.",
+      sets: [
+        { code: "C1", cal: true, w: 15, r: 30, rir: "Cal." },
+        { code: "C2", cal: true, w: 15, r: 30, rir: "Cal." },
+        { code: "S1", cal: false, w: 30, r: 10, rir: "RIR" },
+        { code: "S2", cal: false, w: 30, r: 10, rir: "RIR" },
+        { code: "S3", cal: false, w: 30, r: 10, rir: "RIR" },
+        { code: "S4", cal: false, w: 30, r: 10, rir: "RIR" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d2_e2",
+      name: "2. Press plano — Pectoral Medio y Tríceps",
+      sub: "Efectivas: 4x10",
+      restInfo: "(120s)",
+      calRest: 60, workRest: 120,
+      tip: "Retrae escápulas contra el respaldo y empuja convergiendo al centro.",
+      sets: [
+        { code: "S1", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S3", cal: false, w: 35, r: 10, rir: "1" },
+        { code: "S4", cal: false, w: 35, r: 10, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d2_e3",
+      name: "3. Aperturas en máquina — Pectoral (Aislamiento)",
+      sub: "Efectivas: 4x12",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Mantén ligera flexión de codos fija y junta los brazos apretando el pectoral.",
+      sets: [
+        { code: "S1", cal: false, w: 25, r: 12, rir: "2" },
+        { code: "S2", cal: false, w: 25, r: 12, rir: "2" },
+        { code: "S3", cal: false, w: 30, r: 12, rir: "1" },
+        { code: "S4", cal: false, w: 30, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d2_e4",
+      name: "4. Elevaciones laterales — Deltoides Lateral",
+      sub: "Efectivas: 4x12",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Sube hasta la altura del hombro guiando con los codos, sin balanceo.",
+      sets: [
+        { code: "S1", cal: false, w: 10, r: 12, rir: "2" },
+        { code: "S2", cal: false, w: 10, r: 12, rir: "2" },
+        { code: "S3", cal: false, w: 12.5, r: 12, rir: "1" },
+        { code: "S4", cal: false, w: 12.5, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d2_e5",
+      name: "5. Curl bíceps en polea — Bíceps Braquial",
+      sub: "Efectivas: 4x12",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Codos fijos pegados al cuerpo; controla la bajada completa.",
+      sets: [
+        { code: "S1", cal: false, w: 20, r: 12, rir: "2" },
+        { code: "S2", cal: false, w: 20, r: 12, rir: "2" },
+        { code: "S3", cal: false, w: 25, r: 12, rir: "1" },
+        { code: "S4", cal: false, w: 25, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d2_e6",
+      name: "6. Extensión tríceps polea — Tríceps",
+      sub: "Efectivas: 4x12",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Bloquea los codos al costado y extiende por completo abajo.",
+      sets: [
+        { code: "S1", cal: false, w: 20, r: 12, rir: "2" },
+        { code: "S2", cal: false, w: 20, r: 12, rir: "2" },
+        { code: "S3", cal: false, w: 25, r: 12, rir: "1" },
+        { code: "S4", cal: false, w: 25, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d2_e7",
+      name: "7. Curl bíceps martillo — Braquial y Antebrazo",
+      sub: "Efectivas: 3x12",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Agarre neutro firme sin mover el hombro hacia delante.",
+      sets: [
+        { code: "S1", cal: false, w: 10, r: 12, rir: "2" },
+        { code: "S2", cal: false, w: 10, r: 12, rir: "1" },
+        { code: "S3", cal: false, w: 12.5, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d2_e8",
+      name: "8. Tríceps cuerda sobre cabeza — Cabeza Larga Tríceps",
+      sub: "Efectivas: 3x12",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Estira bien atrás detrás de la nuca antes de extender arriba.",
+      sets: [
+        { code: "S1", cal: false, w: 15, r: 12, rir: "2" },
+        { code: "S2", cal: false, w: 15, r: 12, rir: "1" },
+        { code: "S3", cal: false, w: 20, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d2_e9",
+      name: "9. Aductores en máquina — Aductores",
+      sub: "Efectivas: 3x15",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Abre controlado hasta notar estiramiento y cierra con pausa de 1s.",
+      sets: [
+        { code: "S1", cal: false, w: 30, r: 15, rir: "2" },
+        { code: "S2", cal: false, w: 35, r: 15, rir: "1" },
+        { code: "S3", cal: false, w: 35, r: 15, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d2_e10",
+      name: "10. Gemelo en prensa / de pie — Gastrocnemio",
+      sub: "Efectivas: 3x15",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Rodillas casi extendidas y recorrido completo de tobillo.",
+      sets: [
+        { code: "S1", cal: false, w: 40, r: 15, rir: "2" },
+        { code: "S2", cal: false, w: 45, r: 15, rir: "1" },
+        { code: "S3", cal: false, w: 45, r: 15, rir: "1" }
+      ],
+      defaultNote: ""
+    }
+  ],
+  "3": [
+    {
+      id: "d3_e1",
+      name: "1. Extensiones de cuádriceps — Cuádriceps (Recto Femoral y Vastos) (CAL)",
+      sub: "Cal: 2x25 | Efectivas: 4x12",
+      restInfo: "(60s cal / 90s)",
+      calRest: 60, workRest: 90,
+      tip: "Pre-fatiga y calentamiento articular de rodilla antes de los movimientos pesados.",
+      sets: [
+        { code: "C1", cal: true, w: 15, r: 25, rir: "Cal." },
+        { code: "C2", cal: true, w: 15, r: 25, rir: "Cal." },
+        { code: "S1", cal: false, w: 25, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 25, r: 10, rir: "2" },
+        { code: "S3", cal: false, w: 25, r: 12, rir: "1" },
+        { code: "S4", cal: false, w: 25, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d3_e2",
+      name: "2. Prensa inclinada — Cuádriceps y Glúteo",
+      sub: "Efectivas: 4x10",
+      restInfo: "(120s)",
+      calRest: 60, workRest: 120,
+      tip: "Baja profundo sin despegar el sacro del respaldo ni bloquear rodillas arriba.",
+      sets: [
+        { code: "S1", cal: false, w: 60, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 70, r: 10, rir: "2" },
+        { code: "S3", cal: false, w: 80, r: 10, rir: "1" },
+        { code: "S4", cal: false, w: 80, r: 10, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d3_e3",
+      name: "3. Femoral sentado — Isquiosurales (CAL)",
+      sub: "Cal: 2x20 | Efectivas: 4x10",
+      restInfo: "(60s cal / 90s)",
+      calRest: 60, workRest: 90,
+      tip: "Ajusta el rodillo sobre el tobillo y mantén la cadera pegada al asiento.",
+      sets: [
+        { code: "C1", cal: true, w: 15, r: 20, rir: "Cal." },
+        { code: "C2", cal: true, w: 15, r: 20, rir: "Cal." },
+        { code: "S1", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S3", cal: false, w: 35, r: 10, rir: "1" },
+        { code: "S4", cal: false, w: 35, r: 10, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d3_e4",
+      name: "4. Zancadas / Búlgara — Cuádriceps y Glúteo",
+      sub: "Efectivas: 3x10",
+      restInfo: "(120s)",
+      calRest: 60, workRest: 120,
+      tip: "Paso amplio y descenso vertical controlado manteniendo el torso estable.",
+      sets: [
+        { code: "S1", cal: false, w: 10, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 12.5, r: 10, rir: "1" },
+        { code: "S3", cal: false, w: 12.5, r: 10, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d3_e5",
+      name: "5. Máquina Hack — Cuádriceps",
+      sub: "Efectivas: 3x10",
+      restInfo: "(120s)",
+      calRest: 60, workRest: 120,
+      tip: "Pies a anchura de cadera en zona media-baja de la plataforma para enfatizar vastos.",
+      sets: [
+        { code: "S1", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 35, r: 10, rir: "1" },
+        { code: "S3", cal: false, w: 35, r: 10, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d3_e6",
+      name: "6. Peso muerto rumano / Femoral tumbado — Cadena Posterior",
+      sub: "Efectivas: 3x10",
+      restInfo: "(120s)",
+      calRest: 60, workRest: 120,
+      tip: "Lleva la cadera atrás con espalda neutra hasta máximo estiramiento femoral.",
+      sets: [
+        { code: "S1", cal: false, w: 30, r: 10, rir: "2" },
+        { code: "S2", cal: false, w: 35, r: 10, rir: "1" },
+        { code: "S3", cal: false, w: 35, r: 10, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d3_e7",
+      name: "7. Hip Thrust en máquina — Glúteo Mayor",
+      sub: "Efectivas: 3x12",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Retroversión pélvica arriba con 1 segundo de contracción máxima.",
+      sets: [
+        { code: "S1", cal: false, w: 40, r: 12, rir: "2" },
+        { code: "S2", cal: false, w: 50, r: 12, rir: "1" },
+        { code: "S3", cal: false, w: 50, r: 12, rir: "1" }
+      ],
+      defaultNote: ""
+    },
+    {
+      id: "d3_e8",
+      name: "8. Elevación de piernas / Crunch — Abdomen",
+      sub: "Efectivas: 3x15",
+      restInfo: "(90s)",
+      calRest: 60, workRest: 90,
+      tip: "Controla el descenso sin arquear la zona lumbar.",
+      sets: [
+        { code: "S1", cal: false, w: 0, r: 15, rir: "2" },
+        { code: "S2", cal: false, w: 0, r: 15, rir: "1" },
+        { code: "S3", cal: false, w: 0, r: 15, rir: "1" }
+      ],
+      defaultNote: ""
+    }
+  ]
+};
+
+// ================= STATE & STORAGE =================
+var STORAGE_KEY = 'vitalgym_pro_v62';
+var state = { history: [], draft: {}, videoMap: {} };
+try {
+  var raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    var parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      state.history = parsed.history || [];
+      state.draft = parsed.draft || {};
+      state.videoMap = parsed.videoMap || {};
+    }
+  }
+} catch (e) {}
+
+function persistState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// ================= INDEXEDDB FOR VIDEOS & AUDIO =================
+var dbPromise = null;
+function openMediaDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise(function(resolve, reject) {
+    if (!window.indexedDB) { reject('No IndexedDB'); return; }
+    var req = indexedDB.open('VitalGymMediaDB', 1);
+    req.onupgradeneeded = function(e) {
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'name' });
+      if (!db.objectStoreNames.contains('audios')) db.createObjectStore('audios', { keyPath: 'id', autoIncrement: true });
+    };
+    req.onsuccess = function(e) { resolve(e.target.result); };
+    req.onerror = function(e) { reject(e); };
+  });
+  return dbPromise;
+}
+
+function saveVideosToDB(files) {
+  openMediaDB().then(function(db) {
+    var tx = db.transaction('videos', 'readwrite');
+    var store = tx.objectStore('videos');
+    for (var i = 0; i < files.length; i++) {
+      store.put({ name: files[i].name, blob: files[i] });
+    }
+    tx.oncomplete = function() {
+      autoMatchVideos();
+    };
+  }).catch(function() {});
+}
+
+function autoMatchVideos() {
+  openMediaDB().then(function(db) {
+    var tx = db.transaction('videos', 'readonly');
+    var req = tx.objectStore('videos').getAllKeys();
+    req.onsuccess = function() {
+      var keys = req.result || [];
+      if (!keys.length) return;
+      Object.keys(routines).forEach(function(dayKey) {
+        routines[dayKey].forEach(function(ex, idx) {
+          var numStr = String(idx + 1);
+          var cleanEx = ex.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+          for (var k = 0; k < keys.length; k++) {
+            var fn = keys[k].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+            if (fn.indexOf('d' + dayKey + '_e' + numStr) !== -1 ||
+                fn.indexOf('dia' + dayKey + '_' + numStr) !== -1 ||
+                (fn.indexOf(numStr + '.') === 0 && keys.length <= 12) ||
+                cleanEx.split(' ').slice(1, 3).some(function(w) { return w.length > 4 && fn.indexOf(w) !== -1; })) {
+              state.videoMap[ex.id] = keys[k];
+              break;
+            }
+          }
+        });
+      });
+      persistState();
+      renderExercises();
+    };
+  }).catch(function() {});
+}
+
+var currentVideoExId = null;
+function openExerciseVideo(exId, exName) {
+  currentVideoExId = exId;
+  document.getElementById('videoModalTitle').textContent = exName;
+  var player = document.getElementById('exVideoPlayer');
+  player.removeAttribute('src');
+  document.getElementById('videoModal').style.display = 'flex';
+
+  var fileName = state.videoMap[exId];
+  if (!fileName) return;
+  openMediaDB().then(function(db) {
+    var req = db.transaction('videos', 'readonly').objectStore('videos').get(fileName);
+    req.onsuccess = function() {
+      if (req.result && req.result.blob) {
+        player.src = URL.createObjectURL(req.result.blob);
+        player.play().catch(function() {});
+      }
+    };
+  }).catch(function() {});
+}
+
+// ================= MUSIC PLAYER =================
+var playlist = [];
+var trackIdx = 0;
+var audioEl = document.getElementById('bgAudio');
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '00:00';
+  var m = Math.floor(sec / 60);
+  var s = Math.floor(sec % 60);
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function loadAudiosFromDB() {
+  openMediaDB().then(function(db) {
+    var req = db.transaction('audios', 'readonly').objectStore('audios').getAll();
+    req.onsuccess = function() {
+      var rows = req.result || [];
+      if (rows.length) {
+        playlist = rows.map(function(r) { return { name: r.name, blob: r.blob, url: r.url || null }; });
+        loadTrack(0, false);
+      }
+    };
+  }).catch(function() {});
+}
+
+function saveAudiosToDB(files) {
+  openMediaDB().then(function(db) {
+    var tx = db.transaction('audios', 'readwrite');
+    var store = tx.objectStore('audios');
+    store.clear();
+    playlist = [];
+    for (var i = 0; i < files.length; i++) {
+      store.add({ name: files[i].name, blob: files[i] });
+      playlist.push({ name: files[i].name, blob: files[i], url: null });
+    }
+    tx.oncomplete = function() {
+      if (playlist.length) loadTrack(0, true);
+    };
+  }).catch(function() {});
+}
+
+function loadTrack(idx, autoPlay) {
+  if (!playlist.length) return;
+  trackIdx = (idx + playlist.length) % playlist.length;
+  var item = playlist[trackIdx];
+  document.getElementById('trackTitle').textContent = item.name.replace(/\.[^/.]+$/, '');
+  if (item.blob) audioEl.src = URL.createObjectURL(item.blob);
+  else if (item.url) audioEl.src = item.url;
+  if (autoPlay) {
+    audioEl.play().then(function() {
+      document.getElementById('btnPlayPause').textContent = '⏸ Pausa';
+    }).catch(function() {});
+  }
+}
+
+// ================= TIMERS =================
+var activeTimers = {};
+function startRestTimer(exId, seconds, btnEl) {
+  if (activeTimers[exId]) {
+    clearInterval(activeTimers[exId]);
+    delete activeTimers[exId];
+    btnEl.classList.remove('running');
+    updateTimerLabel(exId, btnEl);
+    return;
+  }
+  var rem = seconds;
+  btnEl.classList.add('running');
+  btnEl.textContent = '⏱ ' + rem + 's';
+  activeTimers[exId] = setInterval(function() {
+    rem--;
+    if (rem <= 0) {
+      clearInterval(activeTimers[exId]);
+      delete activeTimers[exId];
+      btnEl.classList.remove('running');
+      updateTimerLabel(exId, btnEl);
+      try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+    } else {
+      btnEl.textContent = '⏱ ' + rem + 's';
+    }
+  }, 1000);
+}
+
+function updateTimerLabel(exId, btnEl) {
+  var day = document.getElementById('daySelect').value;
+  var ex = (routines[day] || []).find(function(x) { return x.id === exId; });
+  if (!ex || !btnEl) return;
+  var d = state.draft[exId] || {};
+  var doneCount = 0;
+  var nextLabel = 'Serie 1/' + ex.sets.length;
+  var nextSec = ex.workRest;
+  for (var i = 0; i < ex.sets.length; i++) {
+    var st = (d.sets && d.sets[i]) || {};
+    if (st.done) {
+      doneCount++;
+    } else {
+      nextLabel = (ex.sets[i].cal ? 'Cal ' : 'Serie ') + (i + 1) + '/' + ex.sets.length;
+      nextSec = ex.sets[i].cal ? ex.calRest : ex.workRest;
+      break;
+    }
+  }
+  btnEl.textContent = '⏱ Iniciar ' + nextLabel;
+  btnEl.dataset.sec = nextSec;
+  var badge = document.getElementById('badge_' + exId);
+  if (badge) badge.textContent = 'Series: ' + doneCount + '/' + ex.sets.length;
+}
+
+// ================= RENDER EXERCISES =================
+function setTodayDate() {
+  var el = document.getElementById('sessionDate');
+  if (!el) return;
+  var now = new Date();
+  var y = now.getFullYear();
+  var m = String(now.getMonth() + 1).padStart(2, '0');
+  var d = String(now.getDate()).padStart(2, '0');
+  el.value = y + '-' + m + '-' + d;
+}
+
+function getLastExerciseData(day, exId) {
+  for (var i = state.history.length - 1; i >= 0; i--) {
+    if (String(state.history[i].day) === String(day) && state.history[i].exercises && state.history[i].exercises[exId]) {
+      return state.history[i].exercises[exId];
+    }
+  }
+  return null;
+}
+
+function renderExercises() {
+  var day = document.getElementById('daySelect').value;
+  var container = document.getElementById('exercisesContainer');
+  container.innerHTML = '';
+  var list = routines[day] || [];
+
+  list.forEach(function(ex) {
+    if (!state.draft[ex.id]) {
+      var prev = getLastExerciseData(day, ex.id);
+      state.draft[ex.id] = {
+        note: prev ? (prev.note || '') : ex.defaultNote,
+        sets: ex.sets.map(function(s, idx) {
+          var ps = prev && prev.sets && prev.sets[idx];
+          return {
+            w: ps && ps.w !== undefined ? ps.w : s.w,
+            r: ps && ps.r !== undefined ? ps.r : s.r,
+            rir: ps && ps.rir !== undefined ? ps.rir : s.rir,
+            done: false
+          };
+        })
+      };
+    }
+    var draftEx = state.draft[ex.id];
+    var doneCount = draftEx.sets.filter(function(x) { return x.done; }).length;
+    var hasVid = !!state.videoMap[ex.id];
+
+    var card = document.createElement('div');
+    card.className = 'card';
+
+    var setsHtml = '';
+    ex.sets.forEach(function(s, idx) {
+      var cur = draftEx.sets[idx] || { w: s.w, r: s.r, rir: s.rir, done: false };
+      setsHtml += '<div class="series-row">';
+      setsHtml += '<button type="button" class="set-pill ' + (s.cal ? 'cal' : '') + (cur.done ? ' done' : '') + '" data-ex="' + ex.id + '" data-idx="' + idx + '">' + s.code + '</button>';
+      setsHtml += '<div class="weight-ctrl">';
+      setsHtml += '<button type="button" class="w-step" data-ex="' + ex.id + '" data-idx="' + idx + '" data-delta="-2.5">-</button>';
+      setsHtml += '<input type="number" step="0.5" class="w-inp" data-ex="' + ex.id + '" data-idx="' + idx + '" value="' + cur.w + '">';
+      setsHtml += '<button type="button" class="w-step" data-ex="' + ex.id + '" data-idx="' + idx + '" data-delta="2.5">+</button>';
+      setsHtml += '</div>';
+      setsHtml += '<input type="number" class="cell-input r-inp" data-ex="' + ex.id + '" data-idx="' + idx + '" value="' + cur.r + '">';
+      setsHtml += '<input type="text" class="cell-input rir-inp" data-ex="' + ex.id + '" data-idx="' + idx + '" value="' + cur.rir + '">';
+      setsHtml += '</div>';
+    });
+
+    card.innerHTML =
+      '<div class="ex-title">' + ex.name + '</div>' +
+      '<div class="ex-sub">' + ex.sub + ' <span>' + ex.restInfo + '</span></div>' +
+      '<div class="ex-tip">💡 Tip: ' + ex.tip + '</div>' +
+      '<div class="ex-action-bar">' +
+        '<button type="button" class="btn-timer" id="timer_' + ex.id + '" data-ex="' + ex.id + '" data-sec="' + (ex.sets[0].cal ? ex.calRest : ex.workRest) + '">⏱ Iniciar ' + (ex.sets[0].cal ? 'Cal' : 'Serie') + ' 1/' + ex.sets.length + '</button>' +
+        '<button type="button" class="btn-video ' + (hasVid ? 'has-vid' : '') + '" data-ex="' + ex.id + '" data-name="' + ex.name.replace(/"/g, '&quot;') + '">▶ Vídeo</button>' +
+        '<div class="series-badge" id="badge_' + ex.id + '">Series: ' + doneCount + '/' + ex.sets.length + '</div>' +
+      '</div>' +
+      '<div class="series-header"><div>SERIE</div><div>PESO (KG)</div><div>REPS</div><div>RIR / INFO</div></div>' +
+      setsHtml +
+      '<div class="notes-box"><label>NOTAS / SENSACIONES</label><input type="text" class="note-inp" data-ex="' + ex.id + '" value="' + (draftEx.note || '').replace(/"/g, '&quot;') + '" placeholder="Sensaciones, ajustes..."></div>';
+
+    container.appendChild(card);
+    updateTimerLabel(ex.id, document.getElementById('timer_' + ex.id));
+  });
+}
+
+// ================= SAVE SESSION (NO DUPLICATES FOR SAME DATE+DAY) =================
+function saveCurrentSession(silent) {
+  var date = document.getElementById('sessionDate').value;
+  var day = document.getElementById('daySelect').value;
+  var list = routines[day] || [];
+  var exSnapshot = {};
+  list.forEach(function(ex) {
+    exSnapshot[ex.id] = JSON.parse(JSON.stringify(state.draft[ex.id] || {}));
+    exSnapshot[ex.id].name = ex.name;
+  });
+
+  var existingIdx = state.history.findIndex(function(h) { return h.date === date && String(h.day) === String(day); });
+  var record = { date: date, day: day, exercises: exSnapshot };
+  if (existingIdx !== -1) state.history[existingIdx] = record;
+  else state.history.push(record);
+
+  persistState();
+  if (!silent) alert('✅ Sesión guardada correctamente (' + date + ' - Día ' + day + ').');
+}
+
+// ================= HISTORY, CHARTS & CSV =================
+function openHistoryModal() {
+  document.getElementById('historyModal').style.display = 'flex';
+  populateExerciseSelect();
+  renderHistoryList();
+}
+
+function populateExerciseSelect() {
+  var sel = document.getElementById('exerciseCompareSelect');
+  sel.innerHTML = '';
+  Object.keys(routines).forEach(function(d) {
+    routines[d].forEach(function(ex) {
+      var opt = document.createElement('option');
+      opt.value = ex.id;
+      opt.textContent = ex.name + ' (Día ' + d + ')';
+      sel.appendChild(opt);
+    });
+  });
+}
+
+function renderHistoryList() {
+  var box = document.getElementById('historyList');
+  if (!state.history.length) {
+    box.innerHTML = '<p style="text-align:center; color:#a1a1aa; padding:16px;">Aún no hay sesiones guardadas.</p>';
+    return;
+  }
+  var html = '';
+  state.history.slice().reverse().forEach(function(s, revIdx) {
+    var realIdx = state.history.length - 1 - revIdx;
+    html += '<div style="background:#050201; border:1px solid #7c2d12; border-radius:10px; padding:10px; margin-bottom:10px; font-size:12px;">';
+    html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">';
+    html += '<strong style="color:#fbbf24;">📅 ' + s.date + ' — Día ' + s.day + '</strong>';
+    html += '<button type="button" class="del-hist" data-idx="' + realIdx + '" style="background:#7f1d1d; color:#fca5a5; border:1px solid #f87171; border-radius:6px; padding:3px 8px; font-size:11px; cursor:pointer;">Borrar</button>';
+    html += '</div>';
+    Object.keys(s.exercises || {}).forEach(function(exId) {
+      var ex = s.exercises[exId];
+      var workSets = (ex.sets || []).filter(function(x) { return x.rir !== 'Cal.'; });
+      var maxW = workSets.reduce(function(m, x) { return Math.max(m, parseFloat(x.w) || 0); }, 0);
+      var repsStr = workSets.map(function(x) { return x.r; }).join('-');
+      html += '<div style="display:flex; justify-content:space-between; border-top:1px solid #1f0f04; padding:4px 0;">';
+      html += '<span style="color:#e2e8f0; flex:1; padding-right:6px;">' + (ex.name || exId) + '</span>';
+      html += '<span style="color:#fd5e09; font-weight:800; white-space:nowrap;">' + maxW + ' kg (' + repsStr + ')</span>';
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  box.innerHTML = html;
+}
+
+function drawLineChart(canvas, labels, values, color) {
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  if (!values.length) return;
+  var pad = 32;
+  var minV = Math.min.apply(null, values);
+  var maxV = Math.max.apply(null, values);
+  if (minV === maxV) { minV = Math.max(0, minV - 5); maxV += 5; }
+
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad, pad);
+  ctx.lineTo(pad, h - pad);
+  ctx.lineTo(w - pad, h - pad);
+  ctx.stroke();
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  values.forEach(function(val, i) {
+    var x = values.length === 1 ? w / 2 : pad + (i * (w - pad * 2)) / (values.length - 1);
+    var y = h - pad - ((val - minV) / (maxV - minV)) * (h - pad * 2);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = '#fde047';
+  ctx.font = 'bold 12px sans-serif';
+  values.forEach(function(val, i) {
+    var x = values.length === 1 ? w / 2 : pad + (i * (w - pad * 2)) / (values.length - 1);
+    var y = h - pad - ((val - minV) / (maxV - minV)) * (h - pad * 2);
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillText(val + 'kg', x - 14, y - 10);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(labels[i].slice(5), x - 14, h - 10);
+    ctx.fillStyle = '#fde047';
+  });
+}
+
+function renderExerciseChart() {
+  var exId = document.getElementById('exerciseCompareSelect').value;
+  var labels = [], values = [];
+  state.history.forEach(function(s) {
+    if (s.exercises && s.exercises[exId]) {
+      var sets = (s.exercises[exId].sets || []).filter(function(x) { return x.rir !== 'Cal.'; });
+      var maxW = sets.reduce(function(m, x) { return Math.max(m, parseFloat(x.w) || 0); }, 0);
+      labels.push(s.date);
+      values.push(maxW);
+    }
+  });
+  var canvas = document.getElementById('exerciseCanvas');
+  var stats = document.getElementById('exerciseStats');
+  if (!values.length) {
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    stats.innerHTML = '<p style="text-align:center; color:#a1a1aa; font-size:13px;">Sin registros para este ejercicio todavía.</p>';
+    return;
+  }
+  drawLineChart(canvas, labels, values, '#fd5e09');
+  var best = Math.max.apply(null, values);
+  var diff = (values[values.length - 1] - values[0]).toFixed(1);
+  stats.innerHTML = '<div style="display:flex; justify-content:space-around; background:#050201; border:1px solid #7c2d12; border-radius:10px; padding:10px; text-align:center;">' +
+    '<div><div style="font-size:11px; color:#a1a1aa;">RÉCORD</div><div style="font-size:17px; font-weight:800; color:#fd5e09;">' + best + ' kg</div></div>' +
+    '<div><div style="font-size:11px; color:#a1a1aa;">PROGRESO</div><div style="font-size:17px; font-weight:800; color:#22c55e;">' + (diff >= 0 ? '+' : '') + diff + ' kg</div></div></div>';
+}
+
+function renderGlobalChart() {
+  var labels = [], values = [];
+  state.history.forEach(function(s) {
+    var vol = 0;
+    Object.keys(s.exercises || {}).forEach(function(exId) {
+      (s.exercises[exId].sets || []).forEach(function(st) {
+        if (st.rir !== 'Cal.') vol += (parseFloat(st.w) || 0) * (parseFloat(st.r) || 0);
+      });
+    });
+    labels.push(s.date);
+    values.push(Math.round(vol));
+  });
+  var canvas = document.getElementById('globalCanvas');
+  var stats = document.getElementById('globalStats');
+  if (!values.length) {
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    stats.innerHTML = '<p style="text-align:center; color:#a1a1aa; font-size:13px;">Guarda al menos una sesión para ver el volumen total.</p>';
+    return;
+  }
+  drawLineChart(canvas, labels, values, '#38bdf8');
+  stats.innerHTML = '<p style="text-align:center; color:#fde047; font-size:13px; font-weight:700;">Tonelaje efectivo total por sesión (Peso × Reps)</p>';
+}
+
+function exportCSV() {
+  if (!state.history.length) { alert('No hay sesiones para exportar.'); return; }
+  var csv = 'Fecha,Dia,Ejercicio,Serie,Peso_kg,Reps,RIR,Notas\n';
+  state.history.forEach(function(s) {
+    Object.keys(s.exercises || {}).forEach(function(exId) {
+      var ex = s.exercises[exId];
+      (ex.sets || []).forEach(function(st, i) {
+        csv += '"' + s.date + '","' + s.day + '","' + (ex.name || exId) + '","S' + (i + 1) + '","' + st.w + '","' + st.r + '","' + st.rir + '","' + (ex.note || '') + '"\n';
+      });
+    });
+  });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'Bayonas_VitalGym_Progreso.csv';
+  a.click();
+}
+
+function importCSV(file) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var lines = (e.target.result || '').split(/\r?\n/).slice(1);
+    var grouped = {};
+    lines.forEach(function(line) {
+      if (!line.trim()) return;
+      var cols = line.split(',').map(function(c) { return c.replace(/^"|"$/g, ''); });
+      if (cols.length < 7) return;
+      var date = cols[0], day = cols[1], name = cols[2], w = parseFloat(cols[4]) || 0, r = parseInt(cols[5], 10) || 0, rir = cols[6], note = cols[7] || '';
+      var key = date + '_' + day;
+      if (!grouped[key]) grouped[key] = { date: date, day: day, exercises: {} };
+      var exObj = (routines[day] || []).find(function(x) { return x.name === name; });
+      var exId = exObj ? exObj.id : name;
+      if (!grouped[key].exercises[exId]) grouped[key].exercises[exId] = { name: name, note: note, sets: [] };
+      grouped[key].exercises[exId].sets.push({ w: w, r: r, rir: rir, done: true });
+    });
+    Object.keys(grouped).forEach(function(k) {
+      var idx = state.history.findIndex(function(h) { return h.date === grouped[k].date && String(h.day) === String(grouped[k].day); });
+      if (idx !== -1) state.history[idx] = grouped[k];
+      else state.history.push(grouped[k]);
+    });
+    persistState();
+    renderHistoryList();
+    alert('✅ Copia CSV restaurada con éxito.');
+  };
+  reader.readAsText(file);
+}
+
+// ================= INIT & EVENT DELEGATION =================
+function initApp() {
+  setTodayDate();
+  renderExercises();
+  loadAudiosFromDB();
+
+  document.getElementById('daySelect').addEventListener('change', renderExercises);
+
+  document.getElementById('exercisesContainer').addEventListener('click', function(e) {
+    var t = e.target;
+    if (t.classList.contains('w-step')) {
+      var exId = t.dataset.ex, idx = parseInt(t.dataset.idx, 10), delta = parseFloat(t.dataset.delta);
+      var cur = parseFloat(state.draft[exId].sets[idx].w) || 0;
+      var next = Math.max(0, cur + delta);
+      state.draft[exId].sets[idx].w = next;
+      t.parentElement.querySelector('.w-inp').value = next;
+      persistState();
+    } else if (t.classList.contains('set-pill')) {
+      var exId = t.dataset.ex, idx = parseInt(t.dataset.idx, 10);
+      var st = state.draft[exId].sets[idx];
+      st.done = !st.done;
+      t.classList.toggle('done', st.done);
+      persistState();
+      var timerBtn = document.getElementById('timer_' + exId);
+      updateTimerLabel(exId, timerBtn);
+      if (st.done && timerBtn) {
+        if (activeTimers[exId]) { clearInterval(activeTimers[exId]); delete activeTimers[exId]; }
+        startRestTimer(exId, parseInt(timerBtn.dataset.sec, 10) || 90, timerBtn);
+      }
+    } else if (t.classList.contains('btn-timer')) {
+      startRestTimer(t.dataset.ex, parseInt(t.dataset.sec, 10) || 90, t);
+    } else if (t.classList.contains('btn-video')) {
+      openExerciseVideo(t.dataset.ex, t.dataset.name);
+    }
+  });
+
+  document.getElementById('exercisesContainer').addEventListener('input', function(e) {
+    var t = e.target;
+    var exId = t.dataset.ex;
+    if (!exId || !state.draft[exId]) return;
+    if (t.classList.contains('w-inp')) state.draft[exId].sets[parseInt(t.dataset.idx, 10)].w = parseFloat(t.value) || 0;
+    else if (t.classList.contains('r-inp')) state.draft[exId].sets[parseInt(t.dataset.idx, 10)].r = parseInt(t.value, 10) || 0;
+    else if (t.classList.contains('rir-inp')) state.draft[exId].sets[parseInt(t.dataset.idx, 10)].rir = t.value;
+    else if (t.classList.contains('note-inp')) state.draft[exId].note = t.value;
+    persistState();
+  });
+
+  document.getElementById('videoFolderInput').addEventListener('change', function(e) {
+    if (e.target.files && e.target.files.length) saveVideosToDB(e.target.files);
+  });
+
+  document.getElementById('singleVideoInput').addEventListener('change', function(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f || !currentVideoExId) return;
+    openMediaDB().then(function(db) {
+      var tx = db.transaction('videos', 'readwrite');
+      tx.objectStore('videos').put({ name: f.name, blob: f });
+      tx.oncomplete = function() {
+        state.videoMap[currentVideoExId] = f.name;
+        persistState();
+        renderExercises();
+        var player = document.getElementById('exVideoPlayer');
+        player.src = URL.createObjectURL(f);
+        player.play().catch(function() {});
+      };
+    });
+  });
+
+  document.getElementById('audioFolderInput').addEventListener('change', function(e) {
+    if (e.target.files && e.target.files.length) saveAudiosToDB(e.target.files);
+  });
+
+  document.getElementById('btnAudioLink').addEventListener('click', function() {
+    var url = prompt('Pega el enlace directo de audio (.mp3 / stream):');
+    if (url) {
+      playlist.push({ name: 'Enlace Audio', blob: null, url: url });
+      loadTrack(playlist.length - 1, true);
+    }
+  });
+
+  document.getElementById('btnPlayPause').addEventListener('click', function() {
+    if (!audioEl.src && playlist.length) { loadTrack(0, true); return; }
+    if (audioEl.paused) {
+      audioEl.play().then(function() { document.getElementById('btnPlayPause').textContent = '⏸ Pausa'; }).catch(function() {});
+    } else {
+      audioEl.pause();
+      document.getElementById('btnPlayPause').textContent = '▶ Play';
+    }
+  });
+
+  document.getElementById('btnPrevTrack').addEventListener('click', function() { loadTrack(trackIdx - 1, true); });
+  document.getElementById('btnNextTrack').addEventListener('click', function() { loadTrack(trackIdx + 1, true); });
+  audioEl.addEventListener('ended', function() { loadTrack(trackIdx + 1, true); });
+
+  document.getElementById('volSlider').addEventListener('input', function(e) { audioEl.volume = parseFloat(e.target.value); });
+  audioEl.addEventListener('timeupdate', function() {
+    document.getElementById('timeCur').textContent = fmtTime(audioEl.currentTime);
+    document.getElementById('timeDur').textContent = fmtTime(audioEl.duration);
+    if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+      document.getElementById('seekSlider').value = (audioEl.currentTime / audioEl.duration) * 100;
+    }
+  });
+  document.getElementById('seekSlider').addEventListener('input', function(e) {
+    if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+      audioEl.currentTime = (parseFloat(e.target.value) / 100) * audioEl.duration;
+    }
+  });
+
+  document.getElementById('btnSave').addEventListener('click', function() { saveCurrentSession(false); });
+  document.getElementById('btnExit').addEventListener('click', function() {
+    saveCurrentSession(true);
+    alert('💾 Sesión guardada automáticamente. ¡Buen entrenamiento!');
+  });
+
+  document.getElementById('btnFullscreen').addEventListener('click', function() {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else if (document.exitFullscreen) document.exitFullscreen();
+    } catch (e) {}
+  });
+
+  document.getElementById('btnHistory').addEventListener('click', openHistoryModal);
+  document.getElementById('btnCloseModal').addEventListener('click', function() { document.getElementById('historyModal').style.display = 'none'; });
+  document.getElementById('btnCloseVideo').addEventListener('click', function() {
+    var p = document.getElementById('exVideoPlayer');
+    p.pause();
+    document.getElementById('videoModal').style.display = 'none';
+  });
+
+  document.getElementById('tabSessions').addEventListener('click', function() {
+    document.getElementById('tabSessions').classList.add('active');
+    document.getElementById('tabExercise').classList.remove('active');
+    document.getElementById('tabGlobal').classList.remove('active');
+    document.getElementById('viewSessions').style.display = 'block';
+    document.getElementById('viewExercise').style.display = 'none';
+    document.getElementById('viewGlobal').style.display = 'none';
+  });
+  document.getElementById('tabExercise').addEventListener('click', function() {
+    document.getElementById('tabExercise').classList.add('active');
+    document.getElementById('tabSessions').classList.remove('active');
+    document.getElementById('tabGlobal').classList.remove('active');
+    document.getElementById('viewSessions').style.display = 'none';
+    document.getElementById('viewExercise').style.display = 'block';
+    document.getElementById('viewGlobal').style.display = 'none';
+    renderExerciseChart();
+  });
+  document.getElementById('tabGlobal').addEventListener('click', function() {
+    document.getElementById('tabGlobal').classList.add('active');
+    document.getElementById('tabSessions').classList.remove('active');
+    document.getElementById('tabExercise').classList.remove('active');
+    document.getElementById('viewSessions').style.display = 'none';
+    document.getElementById('viewExercise').style.display = 'none';
+    document.getElementById('viewGlobal').style.display = 'block';
+    renderGlobalChart();
+  });
+
+  document.getElementById('exerciseCompareSelect').addEventListener('change', renderExerciseChart);
+  document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+  document.getElementById('csvImportInput').addEventListener('change', function(e) {
+    if (e.target.files && e.target.files[0]) importCSV(e.target.files[0]);
+  });
+
+  document.getElementById('historyList').addEventListener('click', function(e) {
+    if (e.target.classList.contains('del-hist')) {
+      var idx = parseInt(e.target.dataset.idx, 10);
+      state.history.splice(idx, 1);
+      persistState();
+      renderHistoryList();
+    }
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function() {});
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
