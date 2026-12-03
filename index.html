@@ -385,14 +385,16 @@
 
   .video-wrap {
     display: none;
-    margin: 0 -12px 10px -12px;
+    margin: 6px -12px 10px -12px;
     background: #000;
     position: relative;
+    border-top: 1.5px solid var(--green);
+    border-bottom: 1.5px solid var(--green);
   }
   .video-wrap video {
     width: 100%;
     height: auto;
-    max-height: 75vh;
+    max-height: 58vh;
     display: block;
     object-fit: contain;
     background: #000;
@@ -402,8 +404,6 @@
     justify-content: space-between;
     background: #140802;
     padding: 6px 10px;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
   }
   .v-tool-btn {
     background: #291206;
@@ -589,7 +589,7 @@
     inset: 0;
     background: rgba(0,0,0,0.88);
     z-index: 1000;
-    padding: 14px;
+    padding: 12px;
     overflow-y: auto;
   }
   .modal-card {
@@ -597,7 +597,7 @@
     border: 1.5px solid var(--accent);
     border-radius: 14px;
     padding: 14px;
-    max-width: 540px;
+    max-width: 580px;
     margin: 0 auto;
   }
   .modal-head {
@@ -611,8 +611,33 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     font-size: 12px;
+  }
+  .edit-box {
+    background: #120702;
+    border: 1px solid #9a3412;
+    border-radius: 8px;
+    padding: 8px;
+    margin-top: 8px;
+  }
+  .edit-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr 1fr;
+    gap: 5px;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .mini-inp {
+    background: #070301;
+    color: #fff;
+    border: 1px solid #7c2d12;
+    border-radius: 6px;
+    padding: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    width: 100%;
   }
 </style>
 </head>
@@ -665,10 +690,11 @@
 
   <input type="file" id="musicFolderInput" webkitdirectory directory multiple accept="audio/*" style="display:none" onchange="loadMusicFiles(this.files)">
   <input type="file" id="videoFolderInput" webkitdirectory directory multiple accept="video/*" style="display:none" onchange="loadVideoFiles(this.files)">
+  <input type="file" id="historyFileInput" accept=".csv,.json,text/csv,application/json" style="display:none" onchange="importHistoryFile(this.files)">
   <audio id="audioPlayer" style="display:none;"></audio>
 </div>
 
-<!-- SELECTOR FECHA Y BLOQUE (SIN PRECARGAR DÍA POR DEFECTO) -->
+<!-- SELECTOR FECHA Y BLOQUE -->
 <div class="header-card">
   <div class="header-grid">
     <div>
@@ -710,23 +736,27 @@
   </div>
 </div>
 
-<!-- MODAL HISTORIAL -->
+<!-- MODAL HISTORIAL CON IMPORTAR, EXPORTAR Y EDITAR -->
 <div class="modal-bg" id="historyModal">
   <div class="modal-card">
     <div class="modal-head">
       <strong style="color:#fd5e09; font-size:16px;">📊 Historial de Entrenamientos</strong>
       <button class="p-btn" onclick="closeHistory()">✕ Cerrar</button>
     </div>
-    <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <button class="p-btn" style="flex:1;" onclick="exportCSV()">📥 Exportar CSV</button>
-      <button class="p-btn" style="flex:1; border-color:#ef4444; color:#fca5a5;" onclick="clearHistory()">🗑️ Borrar Todo</button>
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-bottom:10px;">
+      <button class="p-btn" onclick="document.getElementById('historyFileInput').click()">📤 Subir</button>
+      <button class="p-btn" onclick="exportCSV()">📥 CSV</button>
+      <button class="p-btn" onclick="exportJSON()">💾 Backup</button>
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+      <button class="p-btn" style="border-color:#ef4444; color:#fca5a5;" onclick="clearHistory()">🗑️ Borrar Todo</button>
     </div>
     <div id="historyList"></div>
   </div>
 </div>
 
 <script>
-// 1. BASE DE DATOS DEFINITIVA 8 - 10 - 8 (TÍTULOS LIMPIOS SIN "(CAL)")
+// 1. BASE DE DATOS DEFINITIVA 8 - 10 - 8
 var baseRoutines = {
   "1": [
     {
@@ -922,11 +952,12 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v64_data";
+var STORAGE_KEY = "vitalgym_pro_v65_data";
 var appState = { sessions: {}, lastWeights: {} };
 var videoBlobMap = {};
 var db = null;
 var allowAppExit = false;
+var editingSessionKey = null;
 
 var timerState = {
   activeExId: null,
@@ -1144,7 +1175,7 @@ function toggleFS() {
   }
 }
 
-// 4. RENDERIZADO DE EJERCICIOS
+// 4. ALMACENAMIENTO Y PRECARGA DE ÚLTIMO PESO POR EJERCICIO
 function loadStorage() {
   try {
     var raw = localStorage.getItem(STORAGE_KEY);
@@ -1162,11 +1193,31 @@ function getSessionKey() {
   return document.getElementById("sessionDate").value + "_d" + document.getElementById("daySelect").value;
 }
 
+// Busca en sesiones anteriores el último peso efectivo usado para este ejercicio
+function getPreviousExerciseWeight(ex, currentSessionKey) {
+  var keys = Object.keys(appState.sessions).sort().reverse();
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    if (k === currentSessionKey) continue;
+    var sess = appState.sessions[k];
+    if (!sess || !sess[ex.id] || !sess[ex.id].rows) continue;
+    var rows = sess[ex.id].rows;
+    for (var r = rows.length - 1; r >= 0; r--) {
+      if (!rows[r].isCal && rows[r].weight !== "" && rows[r].weight !== undefined) {
+        var w = parseFloat(rows[r].weight);
+        if (!isNaN(w) && w > 0) return w;
+      }
+    }
+  }
+  if (appState.lastWeights[ex.id] !== undefined) return appState.lastWeights[ex.id];
+  return ex.defaultWeight;
+}
+
 function ensureExerciseRecord(ex) {
   var key = getSessionKey();
   if (!appState.sessions[key]) appState.sessions[key] = {};
   if (!appState.sessions[key][ex.id]) {
-    var defW = appState.lastWeights[ex.id] !== undefined ? appState.lastWeights[ex.id] : ex.defaultWeight;
+    var prevW = getPreviousExerciseWeight(ex, key);
     var rows = [];
     var calN = ex.calSets || 0;
     for (var c = 0; c < calN; c++) {
@@ -1183,7 +1234,7 @@ function ensureExerciseRecord(ex) {
       rows.push({
         isCal: false,
         label: "S" + (s + 1),
-        weight: defW,
+        weight: prevW,
         reps: ex.reps,
         rir: "",
         done: false
@@ -1365,7 +1416,7 @@ function updateNotes(exId, val) {
   saveStorage();
 }
 
-// 5. CRONÓMETRO INTEGRADO
+// 5. CRONÓMETRO INTEGRADO + CIERRE DE VÍDEO AL EMPEZAR EJERCICIO
 function fmtTime(sec) {
   var s = Math.max(0, Math.floor(sec));
   var m = Math.floor(s / 60);
@@ -1385,24 +1436,28 @@ function beep() {
   } catch (e) {}
 }
 
-function exitVideoFullscreenIfActive() {
+function closeAllOpenVideos() {
   try {
-    if (document.fullscreenElement) document.exitFullscreen();
+    if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
     var vids = document.querySelectorAll("video");
     for (var i = 0; i < vids.length; i++) {
+      vids[i].pause();
       if (vids[i].webkitExitFullscreen) vids[i].webkitExitFullscreen();
+    }
+    var wraps = document.querySelectorAll(".video-wrap");
+    for (var j = 0; j < wraps.length; j++) {
+      wraps[j].style.display = "none";
     }
     lockPortraitOrientation();
   } catch (e) {}
 }
 
-function scrollToCard(exId) {
-  var card = document.getElementById("card_" + exId);
+function scrollToTarget(el, offsetExtra) {
   var player = document.getElementById("topPlayer");
-  if (!card) return;
-  var offset = (player ? player.offsetHeight : 110) + 10;
-  card.style.scrollMarginTop = offset + "px";
-  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!el) return;
+  var offset = (player ? player.offsetHeight : 110) + (offsetExtra || 8);
+  el.style.scrollMarginTop = offset + "px";
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function handleStartClick(exId) {
@@ -1426,7 +1481,7 @@ function handleStartClick(exId) {
 
 function startWorkRow(exId, rowIdx) {
   clearInterval(timerState.interval);
-  exitVideoFullscreenIfActive();
+  closeAllOpenVideos();
   if (!timerState.realStartTs[exId]) timerState.realStartTs[exId] = Date.now();
   if (!timerState.workAccumulated[exId]) timerState.workAccumulated[exId] = 0;
 
@@ -1436,8 +1491,8 @@ function startWorkRow(exId, rowIdx) {
   timerState.seconds = 0;
 
   highlightActiveCard(exId);
-  scrollToCard(exId);
   renderTimerUI();
+  scrollToTarget(document.getElementById("timerBox_" + exId) || document.getElementById("card_" + exId), 12);
 
   timerState.interval = setInterval(function() {
     timerState.seconds++;
@@ -1489,8 +1544,8 @@ function startRest(exId, upcomingRowIdx, restSecs) {
   timerState.seconds = restSecs;
 
   highlightActiveCard(exId);
-  scrollToCard(exId);
   renderTimerUI();
+  scrollToTarget(document.getElementById("timerBox_" + exId) || document.getElementById("card_" + exId), 12);
 
   timerState.interval = setInterval(function() {
     timerState.seconds--;
@@ -1562,7 +1617,7 @@ function renderTimerUI() {
   }
 }
 
-// 6. VÍDEO INTEGRADO
+// 6. VÍDEO INTEGRADO CON SCROLL COMPLETO
 function toggleVideo(exId) {
   var wrap = document.getElementById("vidWrap_" + exId);
   var player = document.getElementById("vidPlayer_" + exId);
@@ -1583,7 +1638,7 @@ function openVideoInCard(exId) {
   }
   player.src = videoBlobMap[exId];
   wrap.style.display = "block";
-  scrollToCard(exId);
+  scrollToTarget(wrap, 8);
   player.play().catch(function(){});
 }
 
@@ -1596,7 +1651,7 @@ function fullscreenVideo(exId) {
   else if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
 }
 
-// 7. GUARDADO, HISTORIAL Y SALIDA
+// 7. GUARDADO, HISTORIAL (SUBIR CSV/JSON, EDITAR Y EXPORTAR)
 function saveWorkout() {
   var day = document.getElementById("daySelect").value;
   if (!day) {
@@ -1637,6 +1692,140 @@ function reopenApp() {
   setupBackLock();
 }
 
+function matchExerciseFromText(rawName, dayNum) {
+  var all = baseRoutines["1"].concat(baseRoutines["2"], baseRoutines["3"]);
+  var norm = normalizeStr(rawName);
+  for (var i = 0; i < all.length; i++) {
+    if (normalizeStr(all[i].name) === norm || all[i].id === rawName) return all[i];
+  }
+  for (var j = 0; j < all.length; j++) {
+    var ex = all[j];
+    if (dayNum && ex.id.charAt(1) !== String(dayNum)) continue;
+    if (ex.keywords) {
+      for (var k = 0; k < ex.keywords.length; k++) {
+        if (norm.indexOf(normalizeStr(ex.keywords[k])) !== -1) return ex;
+      }
+    }
+  }
+  return null;
+}
+
+function importHistoryFile(files) {
+  if (!files || !files[0]) return;
+  var file = files[0];
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var content = ev.target.result || "";
+    var importedSessions = 0;
+
+    if (file.name.toLowerCase().indexOf(".json") !== -1) {
+      try {
+        var parsed = JSON.parse(content);
+        var srcSessions = parsed.sessions || parsed;
+        for (var k in srcSessions) {
+          if (k.indexOf("_d") !== -1) {
+            appState.sessions[k] = srcSessions[k];
+            importedSessions++;
+          }
+        }
+      } catch (e) {
+        alert("❌ No se pudo leer el archivo JSON.");
+        return;
+      }
+    } else {
+      // Parser CSV (Fecha,Dia,Ejercicio,Serie,Peso_kg,Reps,RIR,Notas)
+      var lines = content.split(/\r?\n/);
+      for (var i = 1; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line) continue;
+        var cols = line.split(",");
+        if (cols.length < 6) continue;
+        var fecha = cols[0].trim();
+        var dia = cols[1].trim().replace(/\D/g, "") || "1";
+        var ejNombre = cols[2].trim();
+        var serieLabel = cols[3].trim();
+        var peso = cols[4].trim();
+        var reps = cols[5].trim();
+        var rir = cols[6] ? cols[6].trim() : "";
+        var notas = cols.slice(7).join(",").trim();
+
+        var ex = matchExerciseFromText(ejNombre, dia);
+        if (!ex) continue;
+
+        var sKey = fecha + "_d" + dia;
+        if (!appState.sessions[sKey]) appState.sessions[sKey] = {};
+        if (!appState.sessions[sKey][ex.id]) {
+          var initRows = [];
+          var calN = ex.calSets || 0;
+          for (var c = 0; c < calN; c++) {
+            initRows.push({ isCal: true, label: "C" + (c + 1), weight: ex.calWeight || 15, reps: ex.calReps || "30", rir: "Cal.", done: true });
+          }
+          for (var s = 0; s < ex.sets; s++) {
+            initRows.push({ isCal: false, label: "S" + (s + 1), weight: ex.defaultWeight, reps: ex.reps, rir: "", done: true });
+          }
+          appState.sessions[sKey][ex.id] = { rows: initRows, notes: "", workSecs: 0, realSecs: 0 };
+        }
+
+        var rec = appState.sessions[sKey][ex.id];
+        if (notas) rec.notes = notas;
+        var foundRow = null;
+        for (var r = 0; r < rec.rows.length; r++) {
+          if (rec.rows[r].label.toLowerCase() === serieLabel.toLowerCase()) {
+            foundRow = rec.rows[r];
+            break;
+          }
+        }
+        if (foundRow) {
+          foundRow.weight = peso;
+          foundRow.reps = reps;
+          foundRow.rir = rir;
+          foundRow.done = true;
+          if (!foundRow.isCal && parseFloat(peso) > 0) {
+            appState.lastWeights[ex.id] = parseFloat(peso);
+          }
+        }
+        importedSessions++;
+      }
+    }
+
+    saveStorage();
+    loadDayData();
+    openHistory();
+    alert("✅ Historial importado y sincronizado (" + importedSessions + " registros procesados).");
+  };
+  reader.readAsText(file);
+  document.getElementById("historyFileInput").value = "";
+}
+
+function toggleEditSession(sKey) {
+  editingSessionKey = (editingSessionKey === sKey) ? null : sKey;
+  openHistory();
+}
+
+function updateHistRow(sKey, exId, rIdx, field, val) {
+  if (!appState.sessions[sKey] || !appState.sessions[sKey][exId]) return;
+  var row = appState.sessions[sKey][exId].rows[rIdx];
+  if (!row) return;
+  row[field] = val;
+  if (field === "weight" && !row.isCal && parseFloat(val) > 0) {
+    appState.lastWeights[exId] = parseFloat(val);
+  }
+  saveStorage();
+}
+
+function updateHistNotes(sKey, exId, val) {
+  if (!appState.sessions[sKey] || !appState.sessions[sKey][exId]) return;
+  appState.sessions[sKey][exId].notes = val;
+  saveStorage();
+}
+
+function saveEditedSessionAndRefresh() {
+  saveStorage();
+  loadDayData();
+  openHistory();
+  alert("✅ Cambios guardados en la sesión y pesos actualizados.");
+}
+
 function openHistory() {
   var modal = document.getElementById("historyModal");
   var list = document.getElementById("historyList");
@@ -1649,21 +1838,51 @@ function openHistory() {
       var k = keys[i];
       var parts = k.split("_d");
       var sess = appState.sessions[k];
+      var isEditing = (editingSessionKey === k);
       var lines = "";
+
       for (var exId in sess) {
         var ex = findExById(exId);
         if (!ex) continue;
-        var setsTxt = [];
-        for (var s = 0; s < sess[exId].rows.length; s++) {
-          var st = sess[exId].rows[s];
-          if (st.isCal) continue;
-          setsTxt.push(st.label + ": " + st.weight + "kg×" + st.reps + (st.rir ? " (RIR " + st.rir + ")" : ""));
+        var rec = sess[exId];
+
+        if (!isEditing) {
+          var setsTxt = [];
+          for (var s = 0; s < rec.rows.length; s++) {
+            var st = rec.rows[s];
+            setsTxt.push(st.label + ": " + st.weight + "kg×" + st.reps + (st.rir ? " (" + st.rir + ")" : ""));
+          }
+          lines += '<div style="margin-top:5px; color:#e2e8f0;"><strong style="color:#fdba74;">' + ex.name + ':</strong> ' + setsTxt.join(" | ") + (rec.notes ? ' <em>— ' + rec.notes + '</em>' : '') + '</div>';
+        } else {
+          var editRowsHtml = "";
+          for (var r = 0; r < rec.rows.length; r++) {
+            var er = rec.rows[r];
+            editRowsHtml +=
+              '<div class="edit-row">' +
+                '<div style="color:#fbbf24; font-weight:800; text-align:center;">' + er.label + '</div>' +
+                '<input class="mini-inp" type="number" step="0.5" value="' + er.weight + '" onchange="updateHistRow(\'' + k + '\',\'' + exId + '\',' + r + ',\'weight\',this.value)" title="Peso">' +
+                '<input class="mini-inp" type="text" value="' + er.reps + '" onchange="updateHistRow(\'' + k + '\',\'' + exId + '\',' + r + ',\'reps\',this.value)" title="Reps">' +
+                '<input class="mini-inp" type="text" value="' + (er.rir || "") + '" placeholder="RIR" onchange="updateHistRow(\'' + k + '\',\'' + exId + '\',' + r + ',\'rir\',this.value)" title="RIR">' +
+              '</div>';
+          }
+          lines +=
+            '<div class="edit-box">' +
+              '<div style="color:#f59e0b; font-weight:800; margin-bottom:4px;">' + ex.name + '</div>' +
+              editRowsHtml +
+              '<input class="mini-inp" style="text-align:left;" type="text" value="' + (rec.notes || "") + '" placeholder="Notas..." onchange="updateHistNotes(\'' + k + '\',\'' + exId + '\',this.value)">' +
+            '</div>';
         }
-        lines += '<div style="margin-top:4px; color:#e2e8f0;"><strong style="color:#fdba74;">' + ex.name + ':</strong> ' + setsTxt.join(" | ") + '</div>';
       }
+
       var div = document.createElement("div");
       div.className = "hist-item";
-      div.innerHTML = '<div style="color:#f97316; font-weight:800;">📅 ' + parts[0] + ' — DÍA ' + parts[1] + '</div>' + lines;
+      div.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<span style="color:#f97316; font-weight:800;">📅 ' + parts[0] + ' — DÍA ' + parts[1] + '</span>' +
+          '<button class="p-btn" style="padding:4px 8px; font-size:11px;" onclick="toggleEditSession(\'' + k + '\')">' + (isEditing ? '✓ Listo' : '✏️ Editar') + '</button>' +
+        '</div>' +
+        lines +
+        (isEditing ? '<button class="p-btn" style="width:100%; margin-top:8px; background:#14532d; border-color:#22c55e; color:#86efac;" onclick="saveEditedSessionAndRefresh()">💾 Guardar Cambios de Esta Sesión</button>' : '');
       list.appendChild(div);
     }
   }
@@ -1671,6 +1890,7 @@ function openHistory() {
 }
 
 function closeHistory() {
+  editingSessionKey = null;
   document.getElementById("historyModal").style.display = "none";
 }
 
@@ -1696,6 +1916,14 @@ function exportCSV() {
   a.click();
 }
 
+function exportJSON() {
+  var blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "backup_historial_rutina_pro.json";
+  a.click();
+}
+
 function clearHistory() {
   if (confirm("¿Seguro que quieres borrar todo el historial guardado?")) {
     appState.sessions = {};
@@ -1716,7 +1944,7 @@ function clearHistory() {
   setupBackLock();
   lockPortraitOrientation();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=64").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=65").catch(function(){});
   }
 })();
 </script>
