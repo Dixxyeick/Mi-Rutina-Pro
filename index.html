@@ -344,6 +344,12 @@
   }
   .timer-box.rest-mode .timer-status { color: var(--blue); }
   .timer-box.prep-mode .timer-status { color: #fbbf24; }
+  .timer-subinfo {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
   .timer-digits {
     font-size: 40px;
     font-weight: 900;
@@ -532,7 +538,7 @@
     border-radius: 8px;
     padding: 6px;
     text-align: center;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
   }
 
@@ -648,7 +654,6 @@
 
 <button class="btn-fullscreen" onclick="toggleFS()" title="Maximizar">⛶</button>
 
-<!-- CABECERA CON IMAGEN BAYONAS VITALGYM Y BOTONES ALINEADOS ABAJO -->
 <div class="logo-container">
   <img src="./icono.png" class="logo-img" alt="Bayonas VitalGym">
   <div class="header-actions-left">
@@ -663,7 +668,6 @@
   </div>
 </div>
 
-<!-- REPRODUCTOR SUPERIOR STICKY -->
 <div class="player-bar" id="topPlayer">
   <div class="player-top">
     <span style="font-size:16px;">🎵</span>
@@ -697,7 +701,6 @@
   <audio id="audioPlayer" style="display:none;"></audio>
 </div>
 
-<!-- SELECTOR FECHA Y BLOQUE -->
 <div class="header-card">
   <div class="header-grid">
     <div>
@@ -716,10 +719,8 @@
   </div>
 </div>
 
-<!-- CONTENEDOR DE EJERCICIOS -->
 <div id="exercisesContainer"></div>
 
-<!-- BOTONES INFERIORES -->
 <div class="bottom-actions">
   <button class="btn-footer btn-save" onclick="saveWorkout()">💾 Guardar Sesión</button>
   <button class="btn-footer btn-hist" onclick="openHistory()">📊 Historial</button>
@@ -739,7 +740,6 @@
   </div>
 </div>
 
-<!-- MODAL HISTORIAL CON IMPORTAR, EXPORTAR Y EDITAR -->
 <div class="modal-bg" id="historyModal">
   <div class="modal-card">
     <div class="modal-head">
@@ -955,7 +955,7 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v66_data";
+var STORAGE_KEY = "vitalgym_pro_v67_data";
 var PREP_SECONDS = 15;
 var appState = { sessions: {}, lastWeights: {} };
 var videoBlobMap = {};
@@ -968,6 +968,8 @@ var timerState = {
   mode: null,
   rowIdx: 0,
   seconds: 0,
+  restTargetSecs: 0,
+  restElapsedLabel: "",
   interval: null,
   workAccumulated: {},
   realStartTs: {}
@@ -1247,7 +1249,8 @@ function ensureExerciseRecord(ex) {
       rows: rows,
       notes: "",
       workSecs: 0,
-      realSecs: 0
+      realSecs: 0,
+      restLog: []
     };
   }
   return appState.sessions[key][ex.id];
@@ -1319,6 +1322,8 @@ function loadDayData() {
     card.className = "ex-card" + (timerState.activeExId === ex.id ? " active-card" : "");
     card.id = "card_" + ex.id;
 
+    var restInfoTxt = (rec.restLog && rec.restLog.length) ? (' | Desc: ' + rec.restLog.join(", ")) : '';
+
     card.innerHTML =
       '<div class="ex-title">' + ex.name + '</div>' +
       '<div class="ex-meta">' + metaText + '</div>' +
@@ -1332,6 +1337,7 @@ function loadDayData() {
 
       '<div class="timer-box" id="timerBox_' + ex.id + '">' +
         '<div class="timer-status" id="timerStatus_' + ex.id + '">EN CURSO</div>' +
+        '<div class="timer-subinfo" id="timerSub_' + ex.id + '"></div>' +
         '<div class="timer-digits" id="timerDigits_' + ex.id + '">00:00</div>' +
         '<div class="timer-btns">' +
           '<button class="t-btn-main" id="timerMainBtn_' + ex.id + '" onclick="handleTimerMain(\'' + ex.id + '\')">Finalizar</button>' +
@@ -1358,8 +1364,8 @@ function loadDayData() {
 
       '<label class="notes-label">NOTAS / SENSACIONES</label>' +
       '<textarea class="notes-input" rows="1" placeholder="Escribe tus sensaciones, cargas o técnica..." oninput="autoGrow(this); updateNotes(\'' + ex.id + '\', this.value)">' + (rec.notes || "") + '</textarea>' +
-      '<div class="time-summary" style="display:' + (rec.realSecs > 0 ? 'block' : 'none') + ';">' +
-        '⏱️ Ef: ' + fmtTime(rec.workSecs) + ' | Real: ' + fmtTime(rec.realSecs) +
+      '<div class="time-summary" style="display:' + ((rec.realSecs > 0 || (rec.restLog && rec.restLog.length)) ? 'block' : 'none') + ';">' +
+        '⏱️ Ef: ' + fmtTime(rec.workSecs) + ' | Real: ' + fmtTime(rec.realSecs) + restInfoTxt +
       '</div>';
 
     container.appendChild(card);
@@ -1419,7 +1425,7 @@ function updateNotes(exId, val) {
   saveStorage();
 }
 
-// 5. CRONÓMETRO INTEGRADO + 15s COLOCACIÓN + CIERRE DE VÍDEO AL EMPEZAR
+// 5. CRONÓMETRO INTEGRADO + COLOCACIÓN SIEMPRE 15s + REGISTRO DE DESCANSO
 function fmtTime(sec) {
   var s = Math.max(0, Math.floor(sec));
   var m = Math.floor(s / 60);
@@ -1463,6 +1469,33 @@ function scrollToTarget(el, offsetExtra) {
   el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function recordRestElapsedIfActive() {
+  if (timerState.mode === "rest" && timerState.activeExId) {
+    var ex = findExById(timerState.activeExId);
+    if (ex) {
+      var rec = ensureExerciseRecord(ex);
+      var elapsed = Math.max(0, (timerState.restTargetSecs || 0) - Math.max(0, timerState.seconds || 0));
+      var descTxt = (timerState.restElapsedLabel || "Descanso") + ": " + fmtTime(elapsed);
+      timerState.restElapsedLabel = descTxt;
+      if (!rec.restLog) rec.restLog = [];
+      // Evita duplicar si ya se registró este mismo descanso
+      var prefix = (timerState.restElapsedLabel.split(":")[0] || "Descanso") + ":";
+      var replaced = false;
+      for (var i = 0; i < rec.restLog.length; i++) {
+        if (rec.restLog[i].indexOf(prefix) === 0) {
+          rec.restLog[i] = descTxt;
+          replaced = true;
+          break;
+        }
+      }
+      if (!replaced && elapsed > 0) rec.restLog.push(descTxt);
+      saveStorage();
+      return elapsed;
+    }
+  }
+  return 0;
+}
+
 function handleStartClick(exId) {
   var ex = findExById(exId);
   var rec = ensureExerciseRecord(ex);
@@ -1472,15 +1505,15 @@ function handleStartClick(exId) {
     if (i === rec.rows.length - 1) nextIdx = 0;
   }
 
-  if (timerState.activeExId === exId && timerState.mode === "rest" && timerState.seconds > 0) {
-    startPrepCountdown(exId, nextIdx, timerState.seconds);
-    return;
+  var prevRestElapsed = 0;
+  if (timerState.mode === "rest") {
+    prevRestElapsed = recordRestElapsedIfActive();
   }
 
-  startPrepCountdown(exId, nextIdx, PREP_SECONDS);
+  startPrepCountdown(exId, nextIdx, PREP_SECONDS, prevRestElapsed);
 }
 
-function startPrepCountdown(exId, rowIdx, prepSecs) {
+function startPrepCountdown(exId, rowIdx, prepSecs, prevRestElapsed) {
   clearInterval(timerState.interval);
   closeAllOpenVideos();
   if (!timerState.realStartTs[exId]) timerState.realStartTs[exId] = Date.now();
@@ -1490,6 +1523,7 @@ function startPrepCountdown(exId, rowIdx, prepSecs) {
   timerState.mode = "prep";
   timerState.rowIdx = rowIdx;
   timerState.seconds = Math.max(1, prepSecs || PREP_SECONDS);
+  timerState.restElapsedLabel = prevRestElapsed > 0 ? ("Descansado: " + fmtTime(prevRestElapsed)) : "Colocación (15s)";
 
   highlightActiveCard(exId);
   renderTimerUI();
@@ -1516,6 +1550,7 @@ function startWorkRow(exId, rowIdx) {
   timerState.mode = "work";
   timerState.rowIdx = rowIdx;
   timerState.seconds = 0;
+  timerState.restElapsedLabel = "";
 
   highlightActiveCard(exId);
   renderTimerUI();
@@ -1546,7 +1581,7 @@ function handleTimerMain(exId) {
 
     if (timerState.rowIdx + 1 < rec.rows.length) {
       var restTime = curRow.isCal ? (ex.calRest || 60) : ex.rest;
-      startRest(exId, timerState.rowIdx + 1, restTime);
+      startRest(exId, timerState.rowIdx + 1, restTime, "Desc. " + curRow.label);
     } else {
       rec.workSecs = timerState.workAccumulated[exId] || 0;
       rec.realSecs = timerState.realStartTs[exId] ? Math.round((Date.now() - timerState.realStartTs[exId]) / 1000) : rec.workSecs;
@@ -1559,22 +1594,25 @@ function handleTimerMain(exId) {
       for (var i = 0; i < list.length; i++) if (list[i].id === exId) curPos = i;
       if (curPos !== -1 && curPos + 1 < list.length) {
         var nextEx = list[curPos + 1];
-        startRest(nextEx.id, 0, 120);
+        startRest(nextEx.id, 0, 120, "Cambio ej.");
       } else {
         cancelTimer();
       }
     }
   } else {
-    startPrepCountdown(exId, timerState.rowIdx, PREP_SECONDS);
+    var restDone = recordRestElapsedIfActive();
+    startPrepCountdown(exId, timerState.rowIdx, PREP_SECONDS, restDone);
   }
 }
 
-function startRest(exId, upcomingRowIdx, restSecs) {
+function startRest(exId, upcomingRowIdx, restSecs, tagLabel) {
   clearInterval(timerState.interval);
   timerState.activeExId = exId;
   timerState.mode = "rest";
   timerState.rowIdx = upcomingRowIdx;
+  timerState.restTargetSecs = restSecs;
   timerState.seconds = restSecs;
+  timerState.restElapsedLabel = tagLabel || "Descanso";
 
   highlightActiveCard(exId);
   renderTimerUI();
@@ -1592,6 +1630,7 @@ function startRest(exId, upcomingRowIdx, restSecs) {
 }
 
 function cancelTimer() {
+  recordRestElapsedIfActive();
   clearInterval(timerState.interval);
   timerState.activeExId = null;
   timerState.mode = null;
@@ -1599,6 +1638,7 @@ function cancelTimer() {
   for (var i = 0; i < boxes.length; i++) boxes[i].style.display = "none";
   var cards = document.querySelectorAll(".ex-card");
   for (var j = 0; j < cards.length; j++) cards[j].classList.remove("active-card");
+  loadDayData();
 }
 
 function highlightActiveCard(exId) {
@@ -1623,6 +1663,7 @@ function renderTimerUI() {
 
   var box = document.getElementById("timerBox_" + ex.id);
   var status = document.getElementById("timerStatus_" + ex.id);
+  var sub = document.getElementById("timerSub_" + ex.id);
   var digits = document.getElementById("timerDigits_" + ex.id);
   var mainBtn = document.getElementById("timerMainBtn_" + ex.id);
   if (!box) return;
@@ -1633,14 +1674,18 @@ function renderTimerUI() {
 
   if (timerState.mode === "work") {
     status.textContent = labelStr + " EN CURSO";
+    sub.textContent = "";
     mainBtn.textContent = "Finalizar " + row.label;
   } else if (timerState.mode === "rest") {
     box.classList.add("rest-mode");
+    var elapsedNow = Math.max(0, (timerState.restTargetSecs || 0) - Math.max(0, timerState.seconds || 0));
     status.textContent = "DESCANSO ANTES DE " + labelStr;
-    mainBtn.textContent = "Colocarme para " + labelStr;
+    sub.textContent = "Descanso transcurrido: " + fmtTime(elapsedNow) + " (objetivo " + fmtTime(timerState.restTargetSecs || 0) + ")";
+    mainBtn.textContent = "Colocarme (15s) para " + labelStr;
   } else if (timerState.mode === "prep") {
     box.classList.add("prep-mode");
-    status.textContent = "COLÓCATE PARA " + labelStr;
+    status.textContent = "COLÓCATE PARA " + labelStr + " (15s)";
+    sub.textContent = timerState.restElapsedLabel && timerState.restElapsedLabel.indexOf("Descansado") === 0 ? timerState.restElapsedLabel : "Suelta el móvil y adáptate a la máquina";
     mainBtn.textContent = "Iniciar Ya";
   }
 }
@@ -1692,6 +1737,7 @@ function saveWorkout() {
 
 function exitAndSave() {
   allowAppExit = true;
+  recordRestElapsedIfActive();
   clearInterval(timerState.interval);
   if (document.getElementById("daySelect").value) {
     saveStorage();
@@ -1790,7 +1836,7 @@ function importHistoryFile(files) {
           for (var s = 0; s < ex.sets; s++) {
             initRows.push({ isCal: false, label: "S" + (s + 1), weight: ex.defaultWeight, reps: ex.reps, rir: "", done: true });
           }
-          appState.sessions[sKey][ex.id] = { rows: initRows, notes: "", workSecs: 0, realSecs: 0 };
+          appState.sessions[sKey][ex.id] = { rows: initRows, notes: "", workSecs: 0, realSecs: 0, restLog: [] };
         }
 
         var rec = appState.sessions[sKey][ex.id];
@@ -1872,6 +1918,7 @@ function openHistory() {
         var ex = findExById(exId);
         if (!ex) continue;
         var rec = sess[exId];
+        var restStr = (rec.restLog && rec.restLog.length) ? (' [' + rec.restLog.join(", ") + ']') : '';
 
         if (!isEditing) {
           var setsTxt = [];
@@ -1879,7 +1926,7 @@ function openHistory() {
             var st = rec.rows[s];
             setsTxt.push(st.label + ": " + st.weight + "kg×" + st.reps + (st.rir ? " (" + st.rir + ")" : ""));
           }
-          lines += '<div style="margin-top:5px; color:#e2e8f0;"><strong style="color:#fdba74;">' + ex.name + ':</strong> ' + setsTxt.join(" | ") + (rec.notes ? ' <em>— ' + rec.notes + '</em>' : '') + '</div>';
+          lines += '<div style="margin-top:5px; color:#e2e8f0;"><strong style="color:#fdba74;">' + ex.name + ':</strong> ' + setsTxt.join(" | ") + restStr + (rec.notes ? ' <em>— ' + rec.notes + '</em>' : '') + '</div>';
         } else {
           var editRowsHtml = "";
           for (var r = 0; r < rec.rows.length; r++) {
@@ -1971,7 +2018,7 @@ function clearHistory() {
   setupBackLock();
   lockPortraitOrientation();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=66").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=67").catch(function(){});
   }
 })();
 </script>
