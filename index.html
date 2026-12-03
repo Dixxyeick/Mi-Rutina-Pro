@@ -221,6 +221,18 @@
     font-weight: 700;
   }
 
+  .empty-state {
+    background: rgba(25, 11, 3, 0.92);
+    border: 1.5px dashed var(--border);
+    border-radius: 14px;
+    padding: 26px 16px;
+    text-align: center;
+    color: #fdba74;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
   .ex-card {
     background: linear-gradient(160deg, rgba(30, 13, 4, 0.96) 0%, rgba(17, 6, 2, 0.96) 100%);
     border: 1.5px solid var(--border);
@@ -656,7 +668,7 @@
   <audio id="audioPlayer" style="display:none;"></audio>
 </div>
 
-<!-- SELECTOR FECHA Y BLOQUE -->
+<!-- SELECTOR FECHA Y BLOQUE (SIN PRECARGAR DÍA POR DEFECTO) -->
 <div class="header-card">
   <div class="header-grid">
     <div>
@@ -666,6 +678,7 @@
     <div>
       <label class="field-label">Bloque de Entreno</label>
       <select id="daySelect" onchange="loadDayData()">
+        <option value="">-- Seleccionar --</option>
         <option value="1">DÍA 1 - Espalda, Hombro, Abs y Gemelo</option>
         <option value="2">DÍA 2 - Pecho, Brazo, Aductores y Abs</option>
         <option value="3">DÍA 3 - Pierna Completa y Gemelo</option>
@@ -713,12 +726,12 @@
 </div>
 
 <script>
-// 1. BASE DE DATOS DEFINITIVA 8 - 10 - 8 (GEMELOS EN DÍA 1 Y DÍA 3; ABS EN DÍA 1 Y DÍA 2)
+// 1. BASE DE DATOS DEFINITIVA 8 - 10 - 8 (TÍTULOS LIMPIOS SIN "(CAL)")
 var baseRoutines = {
   "1": [
     {
       id: "d1_e1",
-      name: "1. Polea dorsal delantera — Dorsal Ancho y Espalda Alta (CAL)",
+      name: "1. Polea dorsal delantera — Dorsal Ancho y Espalda Alta",
       calSets: 2, calReps: "30", calWeight: 20, calRest: 60,
       sets: 4, reps: "10", defaultWeight: 30, rest: 120,
       keywords: ["polea dorsal", "jalon", "dorsal"],
@@ -777,7 +790,7 @@ var baseRoutines = {
   "2": [
     {
       id: "d2_e1",
-      name: "1. Press inclinado — Pectoral Superior y Deltoides Anterior (CAL)",
+      name: "1. Press inclinado — Pectoral Superior y Deltoides Anterior",
       calSets: 2, calReps: "30", calWeight: 15, calRest: 60,
       sets: 4, reps: "10", defaultWeight: 30, rest: 120,
       keywords: ["press inclinado", "inclinado"],
@@ -850,7 +863,7 @@ var baseRoutines = {
   "3": [
     {
       id: "d3_e1",
-      name: "1. Extensiones de cuádriceps — Cuádriceps (Recto Femoral y Vastos) (CAL)",
+      name: "1. Extensiones de cuádriceps — Cuádriceps (Recto Femoral y Vastos)",
       calSets: 2, calReps: "25", calWeight: 15, calRest: 60,
       sets: 4, reps: "12", defaultWeight: 25, rest: 90,
       keywords: ["extensiones de cuadriceps", "cuadriceps", "extensiones"],
@@ -879,7 +892,7 @@ var baseRoutines = {
     },
     {
       id: "d3_e5",
-      name: "5. Femoral sentado — Isquiosurales (CAL)",
+      name: "5. Femoral sentado — Isquiosurales",
       calSets: 2, calReps: "25", calWeight: 15, calRest: 60,
       sets: 4, reps: "10", defaultWeight: 30, rest: 90,
       keywords: ["femoral sentado", "curl femoral"],
@@ -909,7 +922,7 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v63_data";
+var STORAGE_KEY = "vitalgym_pro_v64_data";
 var appState = { sessions: {}, lastWeights: {} };
 var videoBlobMap = {};
 var db = null;
@@ -959,7 +972,7 @@ function lockPortraitOrientation() {
   } catch (e) {}
 }
 
-// 2. INDEXEDDB Y EMPAREJAMIENTO INTELIGENTE POR NOMBRE (PRIORIDAD SOBRE NÚMEROS ANTIGUOS)
+// 2. INDEXEDDB Y EMPAREJAMIENTO INTELIGENTE POR NOMBRE
 function initDB() {
   if (!window.indexedDB) return;
   var req = indexedDB.open("VitalGymVideosDB", 1);
@@ -1006,7 +1019,6 @@ function loadVideoFiles(files) {
     var ex = allEx[j];
     var bestFile = null;
 
-    // Paso 1: Emparejamiento por palabras clave del nombre (funciona aunque cambiara de día o número)
     if (ex.keywords && ex.keywords.length) {
       for (var k = 0; k < ex.keywords.length; k++) {
         var kw = normalizeStr(ex.keywords[k]);
@@ -1020,7 +1032,6 @@ function loadVideoFiles(files) {
       }
     }
 
-    // Paso 2: Respaldo por código numérico exacto (01.01, d1_e1, etc.)
     if (!bestFile) {
       var dayNum = "0" + ex.id.charAt(1);
       var exNum = ex.id.split("_e")[1];
@@ -1190,9 +1201,15 @@ function ensureExerciseRecord(ex) {
 
 function loadDayData() {
   var day = document.getElementById("daySelect").value;
-  var list = baseRoutines[day] || [];
   var container = document.getElementById("exercisesContainer");
   container.innerHTML = "";
+
+  if (!day || !baseRoutines[day]) {
+    container.innerHTML = '<div class="empty-state">👆 Selecciona tu bloque de entreno arriba para cargar los ejercicios de hoy.</div>';
+    return;
+  }
+
+  var list = baseRoutines[day];
 
   for (var i = 0; i < list.length; i++) {
     var ex = list[i];
@@ -1581,6 +1598,11 @@ function fullscreenVideo(exId) {
 
 // 7. GUARDADO, HISTORIAL Y SALIDA
 function saveWorkout() {
+  var day = document.getElementById("daySelect").value;
+  if (!day) {
+    alert("⚠️ Selecciona primero un bloque de entreno antes de guardar.");
+    return;
+  }
   saveStorage();
   alert("✅ Sesión guardada correctamente en el historial.");
 }
@@ -1588,7 +1610,9 @@ function saveWorkout() {
 function exitAndSave() {
   allowAppExit = true;
   clearInterval(timerState.interval);
-  saveStorage();
+  if (document.getElementById("daySelect").value) {
+    saveStorage();
+  }
   if (audio) audio.pause();
   var exitScreen = document.getElementById("exitScreen");
   if (exitScreen) exitScreen.style.display = "flex";
@@ -1692,7 +1716,7 @@ function clearHistory() {
   setupBackLock();
   lockPortraitOrientation();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=63").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=64").catch(function(){});
   }
 })();
 </script>
