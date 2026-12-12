@@ -1,4 +1,4 @@
-var CACHE_NAME = 'vitalgym-v74';
+var CACHE_NAME = 'vitalgym-v75';
 
 self.addEventListener('install', function(e) {
   self.skipWaiting();
