@@ -869,7 +869,7 @@
       <label class="field-label">Bloque de Entreno</label>
       <select id="daySelect" onchange="loadDayData()">
         <option value="">-- Seleccionar --</option>
-        <option value="1">DÍA 1 - Espalda, Hombro, Abs y Gemelo</option>
+        <option value="1">DÍA 1 - Espalda, Hombro, Abs y Hip Thrust</option>
         <option value="2">DÍA 2 - Pecho, Brazo, Aductores y Abs</option>
         <option value="3">DÍA 3 - Pierna Completa y Gemelo</option>
       </select>
@@ -1017,7 +1017,7 @@
 </div>
 
 <script>
-// 1. BASE DE DATOS DEFINITIVA 8 - 10 - 8
+// 1. BASE DE DATOS DEFINITIVA 8 - 10 - 8 (v80: Hip Thrust Día 1 / Gemelo de pie Día 3)
 var baseRoutines = {
   "1": [
     {
@@ -1072,10 +1072,10 @@ var baseRoutines = {
     },
     {
       id: "d1_e8",
-      name: "8. Gemelo de pie o en prensa — Gastrocnemio y Sóleo",
-      calSets: 0, sets: 3, reps: "15", defaultWeight: 45, rest: 90,
-      keywords: ["gemelo de pie", "gemelos", "gemelo", "talones"],
-      tip: "Pausa de 1–2 segundos en estiramiento abajo para eliminar el rebote del tendón."
+      name: "8. Hip thrust — Glúteo Mayor y Cadena Posterior",
+      calSets: 0, sets: 3, reps: "12", defaultWeight: 60, rest: 90,
+      keywords: ["hip thrust", "empuje de cadera", "gluteo", "puente gluteo"],
+      tip: "Apoya la parte alta de las escápulas, mantén barbilla al pecho y bloquea con contracción firme de glúteo arriba."
     }
   ],
   "2": [
@@ -1205,15 +1205,15 @@ var baseRoutines = {
     },
     {
       id: "d3_e8",
-      name: "8. Gemelo sentado — Sóleo y Pantorrilla",
-      calSets: 0, sets: 3, reps: "15", defaultWeight: 30, rest: 90,
-      keywords: ["gemelo sentado", "gemelo", "gemelos", "soleo"],
-      tip: "Segunda sesión semanal de pantorrilla bien espaciada respecto al Día 1; pausa 1–2s abajo."
+      name: "8. Gemelo de pie — Gastrocnemio y Sóleo",
+      calSets: 0, sets: 3, reps: "15", defaultWeight: 45, rest: 90,
+      keywords: ["gemelo de pie", "gemelos", "gemelo", "talones"],
+      tip: "Pausa de 1–2 segundos en estiramiento abajo para eliminar el rebote del tendón y sube hasta la máxima contracción."
     }
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v79_data";
+var STORAGE_KEY = "vitalgym_pro_v80_data";
 var PREP_SECONDS = 15;
 var RETURN_SCROLL_MS = 4000;
 var appState = {
@@ -3147,7 +3147,7 @@ function clearHistory() {
   lockPortraitOrientation();
   requestKeepScreenAwake();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=79").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=80").catch(function(){});
   }
 })();
 </script>
