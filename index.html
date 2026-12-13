@@ -576,7 +576,6 @@
   .btn-save { background: linear-gradient(135deg, #16a34a, #14532d); border-color: var(--green); }
   .btn-hist { background: linear-gradient(135deg, #ea580c, #7c2d12); border-color: var(--accent-bright); }
 
-  /* Botón plegable de Datos Morfológicos + luz parpadeante de recordatorio */
   .morph-toggle-wrap {
     margin-top: 12px;
   }
@@ -667,28 +666,6 @@
     grid-template-columns: 1fr 1fr 1fr;
     gap: 6px;
     margin-bottom: 8px;
-  }
-  .angle-slots {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .angle-btn {
-    background: #241005;
-    color: #fdba74;
-    border: 1px solid #9a3412;
-    border-radius: 8px;
-    padding: 8px 4px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    text-align: center;
-  }
-  .angle-btn.has-photo {
-    border-color: var(--green);
-    color: #86efac;
-    background: rgba(20, 83, 45, 0.35);
   }
   .photo-block {
     background: #160903;
@@ -911,7 +888,6 @@
   <button class="btn-footer btn-hist" onclick="openHistory()">📊 Historial</button>
 </div>
 
-<!-- BOTÓN PLEGABLE DATOS MORFOLÓGICOS -->
 <div class="morph-toggle-wrap">
   <button type="button" class="btn-morph-toggle" id="morphToggleBtn" onclick="toggleMorphSection()">
     <span id="morphToggleLabel">📐 Datos Morfológicos</span>
@@ -919,7 +895,6 @@
   </button>
 </div>
 
-<!-- TARJETA DESPLEGABLE DE DATOS MORFOLÓGICOS -->
 <div class="tracker-card" id="bodyTrackerCard">
   <div class="tracker-title">📐 Datos Morfológicos · Medidas y Fotos Trimestrales</div>
 
@@ -943,7 +918,6 @@
     </div>
   </div>
 
-  <!-- Sub-bloque Medidas Semanales -->
   <div class="sub-section">
     <div class="sub-section-title">📏 Medidas Semanales</div>
     <div class="grid-3">
@@ -982,7 +956,6 @@
     <div id="measurementsList"></div>
   </div>
 
-  <!-- Sub-bloque Fotos Trimestrales (Frente / Perfil / Espalda + Peso del momento) -->
   <div class="sub-section">
     <div class="sub-section-title">📷 Fotos Trimestrales (Frente, Perfil, Espalda) y Peso</div>
     <div class="grid-2">
@@ -1240,7 +1213,7 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v78_data";
+var STORAGE_KEY = "vitalgym_pro_v79_data";
 var PREP_SECONDS = 15;
 var RETURN_SCROLL_MS = 4000;
 var appState = {
@@ -1265,7 +1238,7 @@ var wakeLockSentinel = null;
 
 var timerState = {
   activeExId: null,
-  mode: null, // "rest" | "prep" | "work"
+  mode: null,
   rowIdx: 0,
   seconds: 0,
   startWorkOnZero: false,
@@ -1824,30 +1797,67 @@ function getPreviousExerciseWeight(ex, currentSessionKey) {
   return ex.defaultWeight;
 }
 
+function getPreviousExerciseRirMap(ex, currentSessionKey) {
+  var keys = Object.keys(appState.sessions).sort().reverse();
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    if (k === currentSessionKey) continue;
+    var sess = appState.sessions[k];
+    if (!sess || !sess[ex.id] || !Array.isArray(sess[ex.id].rows)) continue;
+    var rows = sess[ex.id].rows;
+    var byLabel = {};
+    var effectiveRirs = [];
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      var rirVal = cleanCell(row.rir);
+      if (rirVal && !/^cal\.?$/i.test(rirVal)) {
+        if (row.label) byLabel[cleanCell(row.label)] = rirVal;
+        if (!row.isCal) {
+          effectiveRirs.push(rirVal);
+        }
+      }
+    }
+    if (Object.keys(byLabel).length || effectiveRirs.length) {
+      return {
+        byLabel: byLabel,
+        effectiveRirs: effectiveRirs,
+        fallback: effectiveRirs.length ? effectiveRirs[effectiveRirs.length - 1] : ""
+      };
+    }
+  }
+  return { byLabel: {}, effectiveRirs: [], fallback: "" };
+}
+
 function ensureExerciseRecord(ex) {
   var key = getSessionKey();
   if (!appState.sessions[key]) appState.sessions[key] = {};
   if (!appState.sessions[key][ex.id]) {
     var prevW = getPreviousExerciseWeight(ex, key);
+    var prevRir = getPreviousExerciseRirMap(ex, key);
     var rows = [];
     var calN = ex.calSets || 0;
     for (var c = 0; c < calN; c++) {
+      var cLabel = "C" + (c + 1);
       rows.push({
         isCal: true,
-        label: "C" + (c + 1),
+        label: cLabel,
         weight: ex.calWeight || 15,
         reps: ex.calReps || "30",
-        rir: "Cal.",
+        rir: prevRir.byLabel[cLabel] || "Cal.",
         done: false
       });
     }
+    var effIdx = 0;
     for (var s = 0; s < ex.sets; s++) {
+      var sLabel = "S" + (s + 1);
+      var mappedRir = prevRir.byLabel[sLabel] || prevRir.effectiveRirs[effIdx] || prevRir.fallback || "";
+      effIdx++;
       rows.push({
         isCal: false,
-        label: "S" + (s + 1),
+        label: sLabel,
         weight: prevW,
         reps: ex.reps,
-        rir: "",
+        rir: mappedRir,
         done: false
       });
     }
@@ -2383,7 +2393,7 @@ function fullscreenVideo(exId) {
   else if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
 }
 
-// 7. DATOS MORFOLÓGICOS (DESPLEGABLE, PARPADEO RECORDATORIO, MEDIDAS Y FOTOS FRENTE/PERFIL/ESPALDA)
+// 7. DATOS MORFOLÓGICOS
 function getTodayISO() {
   var d = new Date();
   var yyyy = d.getFullYear();
@@ -2977,7 +2987,7 @@ function saveEditedSessionAndRefresh() {
   saveStorage();
   loadDayData();
   openHistory();
-  alert("✅ Cambios guardados en la sesión y pesos actualizados.");
+  alert("✅ Cambios guardados en la sesión y pesos/RIR actualizados.");
 }
 
 function getDisplayExerciseForRecord(exId, rec) {
@@ -3022,7 +3032,7 @@ function openHistory() {
           var setsTxt = [];
           for (var s = 0; s < rec.rows.length; s++) {
             var st = rec.rows[s];
-            setsTxt.push(st.label + ": " + st.weight + "kg×" + st.reps + (st.rir ? " (" + st.rir + ")" : ""));
+            setsTxt.push(st.label + ": " + st.weight + "kg×" + st.reps + (st.rir ? " (RIR " + st.rir + ")" : ""));
           }
           lines += '<div style="margin-top:5px; color:#e2e8f0;"><strong style="color:#fdba74;">' + ex.name + ':</strong>' + exTimeStr + ' ' + setsTxt.join(" | ") + (rec.notes ? ' <em>— ' + rec.notes + '</em>' : '') + '</div>';
         } else {
@@ -3137,7 +3147,7 @@ function clearHistory() {
   lockPortraitOrientation();
   requestKeepScreenAwake();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=78").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=79").catch(function(){});
   }
 })();
 </script>
