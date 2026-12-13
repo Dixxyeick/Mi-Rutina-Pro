@@ -576,13 +576,50 @@
   .btn-save { background: linear-gradient(135deg, #16a34a, #14532d); border-color: var(--green); }
   .btn-hist { background: linear-gradient(135deg, #ea580c, #7c2d12); border-color: var(--accent-bright); }
 
-  /* Tarjeta final de Seguimiento Corporal, Medidas y Fotos Trimestrales */
+  /* Botón plegable de Datos Morfológicos + luz parpadeante de recordatorio */
+  .morph-toggle-wrap {
+    margin-top: 12px;
+  }
+  .btn-morph-toggle {
+    width: 100%;
+    background: linear-gradient(135deg, #291206, #170802);
+    color: #fdba74;
+    border: 1.5px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.75);
+  }
+  .btn-morph-toggle.reminder-blink {
+    animation: morphPulse 1.35s ease-in-out infinite;
+  }
+  @keyframes morphPulse {
+    0%, 100% {
+      background: linear-gradient(135deg, #9a3412, #431407);
+      border-color: #fbbf24;
+      color: #fef08a;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+    }
+    50% {
+      background: linear-gradient(135deg, #dc2626, #9a3412);
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.9);
+    }
+  }
+
   .tracker-card {
+    display: none;
     background: linear-gradient(160deg, rgba(28, 12, 4, 0.97) 0%, rgba(15, 6, 2, 0.97) 100%);
     border: 1.5px solid var(--accent);
     border-radius: 14px;
     padding: 12px;
-    margin-top: 16px;
+    margin-top: 10px;
     box-shadow: 0 5px 16px rgba(0,0,0,0.85);
   }
   .tracker-title {
@@ -631,26 +668,68 @@
     gap: 6px;
     margin-bottom: 8px;
   }
-  .photo-grid {
+  .angle-slots {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 10px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
   }
-  .photo-item {
+  .angle-btn {
+    background: #241005;
+    color: #fdba74;
+    border: 1px solid #9a3412;
+    border-radius: 8px;
+    padding: 8px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .angle-btn.has-photo {
+    border-color: var(--green);
+    color: #86efac;
+    background: rgba(20, 83, 45, 0.35);
+  }
+  .photo-block {
     background: #160903;
     border: 1px solid #9a3412;
-    border-radius: 10px;
-    padding: 6px;
+    border-radius: 11px;
+    padding: 8px;
+    margin-top: 10px;
+  }
+  .photo-trio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .angle-card {
+    background: #0d0602;
+    border: 1px solid rgba(154, 52, 18, 0.75);
+    border-radius: 8px;
+    padding: 5px;
+    text-align: center;
     font-size: 11px;
   }
-  .photo-item img {
+  .angle-card img {
     width: 100%;
-    height: 150px;
+    height: 115px;
     object-fit: cover;
-    border-radius: 7px;
+    border-radius: 6px;
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
+    cursor: pointer;
+  }
+  .angle-empty {
+    height: 115px;
+    border: 1px dashed rgba(154, 52, 18, 0.7);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 10px;
+    margin-bottom: 4px;
     cursor: pointer;
   }
   .measure-item {
@@ -799,7 +878,7 @@
   <input type="file" id="musicFolderInput" webkitdirectory directory multiple accept="audio/*" style="display:none" onchange="loadMusicFiles(this.files)">
   <input type="file" id="videoFolderInput" webkitdirectory directory multiple accept="video/*" style="display:none" onchange="loadVideoFiles(this.files)">
   <input type="file" id="historyFileInput" accept=".csv,.json,text/csv,application/json" style="display:none" onchange="importHistoryFile(this.files)">
-  <input type="file" id="quarterlyPhotoInput" accept="image/*" multiple style="display:none" onchange="handleQuarterlyPhotosUpload(this.files)">
+  <input type="file" id="anglePhotoInput" accept="image/*" style="display:none" onchange="handleAnglePhotoUpload(this.files)">
   <audio id="audioPlayer" style="display:none;"></audio>
 </div>
 
@@ -832,9 +911,17 @@
   <button class="btn-footer btn-hist" onclick="openHistory()">📊 Historial</button>
 </div>
 
-<!-- TARJETA FINAL: FOTOS TRIMESTRALES, PESO, MEDIDAS SEMANALES Y RECORDATORIO -->
+<!-- BOTÓN PLEGABLE DATOS MORFOLÓGICOS -->
+<div class="morph-toggle-wrap">
+  <button type="button" class="btn-morph-toggle" id="morphToggleBtn" onclick="toggleMorphSection()">
+    <span id="morphToggleLabel">📐 Datos Morfológicos</span>
+    <span id="morphToggleArrow">▼</span>
+  </button>
+</div>
+
+<!-- TARJETA DESPLEGABLE DE DATOS MORFOLÓGICOS -->
 <div class="tracker-card" id="bodyTrackerCard">
-  <div class="tracker-title">📏 Medidas Semanales, Recordatorio y Fotos Trimestrales</div>
+  <div class="tracker-title">📐 Datos Morfológicos · Medidas y Fotos Trimestrales</div>
 
   <div class="reminder-box" id="measureReminderBox">
     ⏰ Recordatorio: configura tu frecuencia de medidas para recibir aviso.
@@ -858,7 +945,7 @@
 
   <!-- Sub-bloque Medidas Semanales -->
   <div class="sub-section">
-    <div class="sub-section-title">📐 Medidas Semanales</div>
+    <div class="sub-section-title">📏 Medidas Semanales</div>
     <div class="grid-3">
       <div>
         <label class="field-label">Peso (kg)</label>
@@ -895,9 +982,9 @@
     <div id="measurementsList"></div>
   </div>
 
-  <!-- Sub-bloque Fotos Trimestrales + Peso en el momento -->
+  <!-- Sub-bloque Fotos Trimestrales (Frente / Perfil / Espalda + Peso del momento) -->
   <div class="sub-section">
-    <div class="sub-section-title">📷 Fotos Trimestrales y Peso del Momento</div>
+    <div class="sub-section-title">📷 Fotos Trimestrales (Frente, Perfil, Espalda) y Peso</div>
     <div class="grid-2">
       <div>
         <label class="field-label">Peso al hacer foto (kg)</label>
@@ -905,11 +992,11 @@
       </div>
       <div>
         <label class="field-label">Etiqueta / Trimestre</label>
-        <input type="text" id="photoTagInput" placeholder="Ej. T1 Frente / Trimestre 1">
+        <input type="text" id="photoTagInput" placeholder="Ej. Trimestre 1">
       </div>
     </div>
-    <button class="p-btn" style="width:100%; padding:10px;" onclick="document.getElementById('quarterlyPhotoInput').click()">📸 Subir Foto(s) Trimestrales</button>
-    <div class="photo-grid" id="quarterlyPhotosList"></div>
+    <button class="p-btn" style="width:100%; padding:10px;" onclick="createQuarterlyPhotoBatch()">➕ Crear Viñeta de Fecha (Frente / Perfil / Espalda)</button>
+    <div id="quarterlyBatchesList"></div>
   </div>
 </div>
 
@@ -1153,7 +1240,7 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v77_data";
+var STORAGE_KEY = "vitalgym_pro_v78_data";
 var PREP_SECONDS = 15;
 var RETURN_SCROLL_MS = 4000;
 var appState = {
@@ -1161,11 +1248,14 @@ var appState = {
   sessionMeta: {},
   lastWeights: {},
   measurements: [],
+  photoBatches: [],
   reminderDays: 7,
   lastMeasureDate: ""
 };
 var videoBlobMap = {};
-var quarterlyPhotosList = [];
+var anglePhotoUrlMap = {};
+var pendingAngleUpload = { batchId: null, angle: null };
+var morphExpanded = false;
 var db = null;
 var allowAppExit = false;
 var editingSessionKey = null;
@@ -1285,17 +1375,17 @@ function lockPortraitOrientation() {
   } catch (e) {}
 }
 
-// 2. INDEXEDDB (VÍDEOS Y FOTOS TRIMESTRALES)
+// 2. INDEXEDDB (VÍDEOS Y FOTOS TRIMESTRALES POR ÁNGULO)
 function initDB() {
   if (!window.indexedDB) return;
-  var req = indexedDB.open("VitalGymVideosDB", 2);
+  var req = indexedDB.open("VitalGymVideosDB", 3);
   req.onupgradeneeded = function(e) {
     var d = e.target.result;
     if (!d.objectStoreNames.contains("videos")) {
       d.createObjectStore("videos", { keyPath: "id" });
     }
-    if (!d.objectStoreNames.contains("quarterly_photos")) {
-      d.createObjectStore("quarterly_photos", { keyPath: "id" });
+    if (!d.objectStoreNames.contains("morph_photos")) {
+      d.createObjectStore("morph_photos", { keyPath: "key" });
     }
   };
   req.onsuccess = function(e) {
@@ -1308,7 +1398,7 @@ function initDB() {
       }
       loadDayData();
     };
-    loadQuarterlyPhotosFromDB();
+    loadMorphPhotosFromDB();
   };
 }
 
@@ -1463,7 +1553,7 @@ function toggleFS() {
   }
 }
 
-// 4. ALMACENAMIENTO, MIGRACIÓN COMPLETA DE TODOS LOS EJERCICIOS Y TIEMPOS
+// 4. ALMACENAMIENTO Y MIGRACIÓN
 function resolveExerciseOrFallback(exId, item, dayNum) {
   var found = findExById(exId);
   if (found && !item.customName) return found;
@@ -1587,6 +1677,10 @@ function migrateLegacyStorageIntoAppState() {
         appState.measurements = parsed.measurements;
       }
 
+      if (Array.isArray(parsed.photoBatches) && !appState.photoBatches.length) {
+        appState.photoBatches = parsed.photoBatches;
+      }
+
       if (parsed.sessionMeta && typeof parsed.sessionMeta === "object") {
         for (var mKey in parsed.sessionMeta) {
           var cmKey = cleanCell(mKey);
@@ -1626,6 +1720,7 @@ function loadStorage() {
   if (!appState.sessionMeta) appState.sessionMeta = {};
   if (!appState.lastWeights) appState.lastWeights = {};
   if (!Array.isArray(appState.measurements)) appState.measurements = [];
+  if (!Array.isArray(appState.photoBatches)) appState.photoBatches = [];
   if (appState.reminderDays === undefined) appState.reminderDays = 7;
   if (!appState.lastMeasureDate) appState.lastMeasureDate = "";
   migrateLegacyStorageIntoAppState();
@@ -2288,7 +2383,7 @@ function fullscreenVideo(exId) {
   else if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
 }
 
-// 7. MEDIDAS SEMANALES, RECORDATORIO Y FOTOS TRIMESTRALES
+// 7. DATOS MORFOLÓGICOS (DESPLEGABLE, PARPADEO RECORDATORIO, MEDIDAS Y FOTOS FRENTE/PERFIL/ESPALDA)
 function getTodayISO() {
   var d = new Date();
   var yyyy = d.getFullYear();
@@ -2305,6 +2400,41 @@ function daysBetweenISO(isoA, isoB) {
   return Math.floor((b.getTime() - a.getTime()) / 86400000);
 }
 
+function toggleMorphSection() {
+  morphExpanded = !morphExpanded;
+  var card = document.getElementById("bodyTrackerCard");
+  var arrow = document.getElementById("morphToggleArrow");
+  if (card) card.style.display = morphExpanded ? "block" : "none";
+  if (arrow) arrow.textContent = morphExpanded ? "▲" : "▼";
+  if (morphExpanded) {
+    scrollToTarget(document.getElementById("morphToggleBtn"), 6);
+  }
+}
+
+function isMeasureReminderDue() {
+  var freq = Number(appState.reminderDays) || 0;
+  if (!freq) return { due: false, text: "🔕 Recordatorio de medidas desactivado." };
+  var lastDate = appState.lastMeasureDate || (appState.measurements.length ? appState.measurements[0].date : "");
+  if (!lastDate) {
+    return {
+      due: true,
+      text: "⏰ Recordatorio activo (cada " + freq + " días): aún no has registrado tu primera medida."
+    };
+  }
+  var diff = daysBetweenISO(lastDate, getTodayISO());
+  if (diff !== null && diff >= freq) {
+    return {
+      due: true,
+      text: "⚠️ ¡Toca medirte! Han pasado " + diff + " días desde " + lastDate + " (aviso cada " + freq + " días)."
+    };
+  }
+  var left = Math.max(0, freq - (diff || 0));
+  return {
+    due: false,
+    text: "✅ Última medida: " + lastDate + " · Próximo aviso en " + left + " día(s) (cada " + freq + " días)."
+  };
+}
+
 function updateReminderFrequency(val) {
   appState.reminderDays = parseInt(val, 10) || 0;
   saveStorage();
@@ -2314,31 +2444,26 @@ function updateReminderFrequency(val) {
 function renderReminderBanner() {
   var box = document.getElementById("measureReminderBox");
   var sel = document.getElementById("reminderDaysSelect");
-  if (!box) return;
+  var btn = document.getElementById("morphToggleBtn");
+  var lbl = document.getElementById("morphToggleLabel");
+
   if (sel) sel.value = String(appState.reminderDays !== undefined ? appState.reminderDays : 7);
+  var info = isMeasureReminderDue();
 
-  var freq = Number(appState.reminderDays) || 0;
-  if (!freq) {
-    box.classList.remove("due");
-    box.textContent = "🔕 Recordatorio de medidas desactivado.";
-    return;
+  if (box) {
+    box.textContent = info.text;
+    if (info.due) box.classList.add("due");
+    else box.classList.remove("due");
   }
 
-  var lastDate = appState.lastMeasureDate || (appState.measurements.length ? appState.measurements[0].date : "");
-  if (!lastDate) {
-    box.classList.add("due");
-    box.textContent = "⏰ Recordatorio activo (cada " + freq + " días): aún no has registrado tu primera medida.";
-    return;
-  }
-
-  var diff = daysBetweenISO(lastDate, getTodayISO());
-  if (diff !== null && diff >= freq) {
-    box.classList.add("due");
-    box.textContent = "⚠️ ¡Toca medirte! Han pasado " + diff + " días desde el último registro (" + lastDate + ") y tu aviso es cada " + freq + " días.";
-  } else {
-    var left = Math.max(0, freq - (diff || 0));
-    box.classList.remove("due");
-    box.textContent = "✅ Última medida: " + lastDate + " · Próximo aviso en " + left + " día(s) (cada " + freq + " días).";
+  if (btn && lbl) {
+    if (info.due) {
+      btn.classList.add("reminder-blink");
+      lbl.textContent = "📐 Datos Morfológicos · ¡AVISO DE MEDIDA!";
+    } else {
+      btn.classList.remove("reminder-blink");
+      lbl.textContent = "📐 Datos Morfológicos";
+    }
   }
 }
 
@@ -2386,8 +2511,7 @@ function saveWeeklyMeasurement() {
 
 function deleteMeasurement(id) {
   appState.measurements = appState.measurements.filter(function(m) { return m.id !== id; });
-  if (!appState.measurements.length) appState.lastMeasureDate = "";
-  else appState.lastMeasureDate = appState.measurements[0].date;
+  appState.lastMeasureDate = appState.measurements.length ? appState.measurements[0].date : "";
   saveStorage();
   renderMeasurementsList();
   renderReminderBanner();
@@ -2424,85 +2548,113 @@ function renderMeasurementsList() {
   wrap.innerHTML = html;
 }
 
-function loadQuarterlyPhotosFromDB() {
-  if (!db || !db.objectStoreNames.contains("quarterly_photos")) return;
-  var tx = db.transaction("quarterly_photos", "readonly");
-  tx.objectStore("quarterly_photos").getAll().onsuccess = function(ev) {
+function createQuarterlyPhotoBatch() {
+  var dateVal = cleanCell(document.getElementById("trackerDate").value) || getTodayISO();
+  var weightVal = cleanCell(document.getElementById("photoWeightInput").value);
+  var tagVal = cleanCell(document.getElementById("photoTagInput").value) || ("Control " + dateVal);
+
+  var newBatch = {
+    id: "qb_" + Date.now(),
+    date: dateVal,
+    weight: weightVal,
+    tag: tagVal,
+    angles: { front: false, side: false, back: false }
+  };
+  appState.photoBatches.unshift(newBatch);
+  saveStorage();
+
+  document.getElementById("photoWeightInput").value = "";
+  document.getElementById("photoTagInput").value = "";
+  renderQuarterlyBatches();
+}
+
+function triggerAnglePhotoUpload(batchId, angle) {
+  pendingAngleUpload = { batchId: batchId, angle: angle };
+  document.getElementById("anglePhotoInput").click();
+}
+
+function handleAnglePhotoUpload(files) {
+  if (!files || !files[0] || !pendingAngleUpload.batchId || !pendingAngleUpload.angle) return;
+  var file = files[0];
+  var batchId = pendingAngleUpload.batchId;
+  var angle = pendingAngleUpload.angle;
+  var key = batchId + "_" + angle;
+
+  anglePhotoUrlMap[key] = URL.createObjectURL(file);
+  if (db && db.objectStoreNames.contains("morph_photos")) {
+    var tx = db.transaction("morph_photos", "readwrite");
+    tx.objectStore("morph_photos").put({ key: key, blob: file });
+  }
+
+  for (var i = 0; i < appState.photoBatches.length; i++) {
+    if (appState.photoBatches[i].id === batchId) {
+      if (!appState.photoBatches[i].angles) appState.photoBatches[i].angles = {};
+      appState.photoBatches[i].angles[angle] = true;
+      break;
+    }
+  }
+
+  saveStorage();
+  renderQuarterlyBatches();
+  pendingAngleUpload = { batchId: null, angle: null };
+  document.getElementById("anglePhotoInput").value = "";
+}
+
+function loadMorphPhotosFromDB() {
+  if (!db || !db.objectStoreNames.contains("morph_photos")) return;
+  var tx = db.transaction("morph_photos", "readonly");
+  tx.objectStore("morph_photos").getAll().onsuccess = function(ev) {
     var list = ev.target.result || [];
-    list.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-    quarterlyPhotosList = list.map(function(item) {
-      return {
-        id: item.id,
-        date: item.date || "",
-        weight: item.weight || "",
-        tag: item.tag || "",
-        createdAt: item.createdAt || 0,
-        url: URL.createObjectURL(item.blob)
-      };
-    });
-    renderQuarterlyPhotosList();
+    for (var i = 0; i < list.length; i++) {
+      anglePhotoUrlMap[list[i].key] = URL.createObjectURL(list[i].blob);
+    }
+    renderQuarterlyBatches();
   };
 }
 
-function handleQuarterlyPhotosUpload(files) {
-  if (!files || !files.length) return;
-  var dateVal = cleanCell(document.getElementById("trackerDate").value) || getTodayISO();
-  var weightVal = cleanCell(document.getElementById("photoWeightInput").value);
-  var tagVal = cleanCell(document.getElementById("photoTagInput").value) || "Foto trimestral";
-  var added = 0;
-
-  for (var i = 0; i < files.length; i++) {
-    var f = files[i];
-    if (f.type.indexOf("image") === -1) continue;
-    var record = {
-      id: "qp_" + Date.now() + "_" + i,
-      date: dateVal,
-      weight: weightVal,
-      tag: tagVal,
-      createdAt: Date.now() + i,
-      blob: f
-    };
-    if (db && db.objectStoreNames.contains("quarterly_photos")) {
-      var tx = db.transaction("quarterly_photos", "readwrite");
-      tx.objectStore("quarterly_photos").put(record);
+function deleteAnglePhoto(batchId, angle) {
+  var key = batchId + "_" + angle;
+  if (db && db.objectStoreNames.contains("morph_photos")) {
+    var tx = db.transaction("morph_photos", "readwrite");
+    tx.objectStore("morph_photos").delete(key);
+  }
+  delete anglePhotoUrlMap[key];
+  for (var i = 0; i < appState.photoBatches.length; i++) {
+    if (appState.photoBatches[i].id === batchId && appState.photoBatches[i].angles) {
+      appState.photoBatches[i].angles[angle] = false;
+      break;
     }
-    quarterlyPhotosList.unshift({
-      id: record.id,
-      date: record.date,
-      weight: record.weight,
-      tag: record.tag,
-      createdAt: record.createdAt,
-      url: URL.createObjectURL(f)
-    });
-    added++;
   }
-
-  if (added > 0) {
-    document.getElementById("photoWeightInput").value = "";
-    document.getElementById("photoTagInput").value = "";
-    renderQuarterlyPhotosList();
-    alert("✅ " + added + " foto(s) trimestral(es) guardada(s).");
-  }
-  document.getElementById("quarterlyPhotoInput").value = "";
+  saveStorage();
+  renderQuarterlyBatches();
 }
 
-function deleteQuarterlyPhoto(id) {
-  if (!confirm("¿Eliminar esta foto trimestral?")) return;
-  if (db && db.objectStoreNames.contains("quarterly_photos")) {
-    var tx = db.transaction("quarterly_photos", "readwrite");
-    tx.objectStore("quarterly_photos").delete(id);
+function deletePhotoBatch(batchId) {
+  if (!confirm("¿Borrar toda la viñeta de fotos de esta fecha?")) return;
+  var angles = ["front", "side", "back"];
+  for (var a = 0; a < angles.length; a++) {
+    var key = batchId + "_" + angles[a];
+    delete anglePhotoUrlMap[key];
+    if (db && db.objectStoreNames.contains("morph_photos")) {
+      var tx = db.transaction("morph_photos", "readwrite");
+      tx.objectStore("morph_photos").delete(key);
+    }
   }
-  quarterlyPhotosList = quarterlyPhotosList.filter(function(p) { return p.id !== id; });
-  renderQuarterlyPhotosList();
+  appState.photoBatches = appState.photoBatches.filter(function(b) { return b.id !== batchId; });
+  saveStorage();
+  renderQuarterlyBatches();
 }
 
-function openPhotoPreview(id) {
-  var photo = quarterlyPhotosList.find(function(p) { return p.id === id; });
-  if (!photo) return;
-  document.getElementById("photoPreviewImg").src = photo.url;
-  document.getElementById("photoPreviewTitle").textContent = "📷 " + (photo.tag || "Foto Trimestral");
+function openAnglePreview(batchId, angleLabel) {
+  var key = batchId + "_" + ["front", "side", "back"][["Frente", "Perfil", "Espalda"].indexOf(angleLabel)];
+  var url = anglePhotoUrlMap[key];
+  if (!url) return;
+  var batch = appState.photoBatches.find(function(b) { return b.id === batchId; });
+  document.getElementById("photoPreviewImg").src = url;
+  document.getElementById("photoPreviewTitle").textContent = "📷 " + angleLabel + (batch && batch.tag ? (" — " + batch.tag) : "");
   document.getElementById("photoPreviewMeta").textContent =
-    "Fecha: " + (photo.date || "-") + (photo.weight ? (" · Peso en el momento: " + photo.weight + " kg") : "");
+    "Fecha: " + (batch && batch.date ? batch.date : "-") +
+    (batch && batch.weight ? (" · Peso en el momento: " + batch.weight + " kg") : "");
   document.getElementById("photoPreviewModal").style.display = "block";
 }
 
@@ -2510,23 +2662,53 @@ function closePhotoPreview() {
   document.getElementById("photoPreviewModal").style.display = "none";
 }
 
-function renderQuarterlyPhotosList() {
-  var wrap = document.getElementById("quarterlyPhotosList");
+function renderQuarterlyBatches() {
+  var wrap = document.getElementById("quarterlyBatchesList");
   if (!wrap) return;
-  if (!quarterlyPhotosList.length) {
-    wrap.innerHTML = '<div style="grid-column: 1 / -1; color:#94a3b8; font-size:12px;">Aún no has subido fotos trimestrales.</div>';
+  if (!appState.photoBatches || !appState.photoBatches.length) {
+    wrap.innerHTML = '<div style="color:#94a3b8; font-size:12px; margin-top:8px;">Crea una viñeta de fecha para subir Frente, Perfil y Espalda.</div>';
     return;
   }
+
+  var angleDefs = [
+    { key: "front", label: "Frente" },
+    { key: "side", label: "Perfil" },
+    { key: "back", label: "Espalda" }
+  ];
+
   var html = "";
-  for (var i = 0; i < quarterlyPhotosList.length; i++) {
-    var p = quarterlyPhotosList[i];
+  for (var i = 0; i < appState.photoBatches.length; i++) {
+    var b = appState.photoBatches[i];
+    var trioHtml = "";
+    for (var j = 0; j < angleDefs.length; j++) {
+      var ad = angleDefs[j];
+      var mapKey = b.id + "_" + ad.key;
+      var imgUrl = anglePhotoUrlMap[mapKey];
+      var hasImg = !!(imgUrl || (b.angles && b.angles[ad.key]));
+
+      trioHtml +=
+        '<div class="angle-card">' +
+          '<div style="color:#fbbf24; font-weight:800; margin-bottom:4px;">' + ad.label + '</div>' +
+          (hasImg && imgUrl
+            ? '<img src="' + imgUrl + '" alt="' + ad.label + '" onclick="openAnglePreview(\'' + b.id + '\',\'' + ad.label + '\')">'
+            : '<div class="angle-empty" onclick="triggerAnglePhotoUpload(\'' + b.id + '\',\'' + ad.key + '\')">+ ' + ad.label + '</div>') +
+          '<div style="display:flex; gap:3px;">' +
+            '<button class="p-btn" style="flex:1; padding:4px 2px; font-size:10px;" onclick="triggerAnglePhotoUpload(\'' + b.id + '\',\'' + ad.key + '\')">' + (hasImg ? 'Cambiar' : 'Subir') + '</button>' +
+            (hasImg ? '<button class="p-btn" style="padding:4px 5px; font-size:10px; border-color:#ef4444; color:#fca5a5;" onclick="deleteAnglePhoto(\'' + b.id + '\',\'' + ad.key + '\')">✕</button>' : '') +
+          '</div>' +
+        '</div>';
+    }
+
     html +=
-      '<div class="photo-item">' +
-        '<img src="' + p.url + '" alt="' + (p.tag || "Foto") + '" onclick="openPhotoPreview(\'' + p.id + '\')">' +
-        '<div style="color:#fbbf24; font-weight:800;">' + (p.tag || "Trimestre") + '</div>' +
-        '<div style="color:#cbd5e1;">📅 ' + (p.date || "-") + '</div>' +
-        '<div style="color:#86efac; font-weight:800; margin-top:2px;">⚖️ Peso: ' + (p.weight ? (p.weight + " kg") : "No indicado") + '</div>' +
-        '<button class="p-btn" style="width:100%; margin-top:6px; padding:4px; font-size:11px; border-color:#ef4444; color:#fca5a5;" onclick="deleteQuarterlyPhoto(\'' + p.id + '\')">🗑️ Borrar</button>' +
+      '<div class="photo-block">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+          '<div>' +
+            '<strong style="color:#fdba74; font-size:13px;">📅 ' + (b.date || "-") + ' · ' + (b.tag || "Trimestre") + '</strong>' +
+            '<div style="color:#86efac; font-size:12px; font-weight:800; margin-top:2px;">⚖️ Peso al hacer foto: ' + (b.weight ? (b.weight + " kg") : "No indicado") + '</div>' +
+          '</div>' +
+          '<button class="p-btn" style="padding:4px 8px; font-size:11px; border-color:#ef4444; color:#fca5a5;" onclick="deletePhotoBatch(\'' + b.id + '\')">🗑️ Borrar</button>' +
+        '</div>' +
+        '<div class="photo-trio-grid">' + trioHtml + '</div>' +
       '</div>';
   }
   wrap.innerHTML = html;
@@ -2673,6 +2855,9 @@ function importHistoryFile(files) {
         }
         if (Array.isArray(parsed.measurements) && parsed.measurements.length) {
           appState.measurements = parsed.measurements;
+        }
+        if (Array.isArray(parsed.photoBatches) && parsed.photoBatches.length) {
+          appState.photoBatches = parsed.photoBatches;
         }
       } catch (e) {
         alert("❌ No se pudo leer el archivo JSON.");
@@ -2946,13 +3131,13 @@ function clearHistory() {
   initDB();
   loadDayData();
   renderMeasurementsList();
-  renderQuarterlyPhotosList();
+  renderQuarterlyBatches();
   renderReminderBanner();
   setupBackLock();
   lockPortraitOrientation();
   requestKeepScreenAwake();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=77").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=78").catch(function(){});
   }
 })();
 </script>
