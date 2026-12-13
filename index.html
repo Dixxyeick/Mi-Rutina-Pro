@@ -221,7 +221,7 @@
     margin-bottom: 4px;
     letter-spacing: 0.4px;
   }
-  input[type="date"], select {
+  input[type="date"], input[type="number"], input[type="text"], select {
     width: 100%;
     background: var(--bg-input);
     color: #fff;
@@ -576,6 +576,92 @@
   .btn-save { background: linear-gradient(135deg, #16a34a, #14532d); border-color: var(--green); }
   .btn-hist { background: linear-gradient(135deg, #ea580c, #7c2d12); border-color: var(--accent-bright); }
 
+  /* Tarjeta final de Seguimiento Corporal, Medidas y Fotos Trimestrales */
+  .tracker-card {
+    background: linear-gradient(160deg, rgba(28, 12, 4, 0.97) 0%, rgba(15, 6, 2, 0.97) 100%);
+    border: 1.5px solid var(--accent);
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 16px;
+    box-shadow: 0 5px 16px rgba(0,0,0,0.85);
+  }
+  .tracker-title {
+    color: #fdba74;
+    font-size: 16px;
+    font-weight: 900;
+    margin: 0 0 8px 0;
+  }
+  .reminder-box {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid var(--amber);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fde68a;
+  }
+  .reminder-box.due {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: var(--red);
+    color: #fecaca;
+  }
+  .sub-section {
+    background: #0d0602;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .sub-section-title {
+    color: #f59e0b;
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0 0 8px 0;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .photo-item {
+    background: #160903;
+    border: 1px solid #9a3412;
+    border-radius: 10px;
+    padding: 6px;
+    font-size: 11px;
+  }
+  .photo-item img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 7px;
+    display: block;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .measure-item {
+    background: #160903;
+    border: 1px solid rgba(154, 52, 18, 0.7);
+    border-radius: 9px;
+    padding: 7px 8px;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
   .lock-toast {
     display: none;
     position: fixed;
@@ -713,6 +799,7 @@
   <input type="file" id="musicFolderInput" webkitdirectory directory multiple accept="audio/*" style="display:none" onchange="loadMusicFiles(this.files)">
   <input type="file" id="videoFolderInput" webkitdirectory directory multiple accept="video/*" style="display:none" onchange="loadVideoFiles(this.files)">
   <input type="file" id="historyFileInput" accept=".csv,.json,text/csv,application/json" style="display:none" onchange="importHistoryFile(this.files)">
+  <input type="file" id="quarterlyPhotoInput" accept="image/*" multiple style="display:none" onchange="handleQuarterlyPhotosUpload(this.files)">
   <audio id="audioPlayer" style="display:none;"></audio>
 </div>
 
@@ -745,6 +832,87 @@
   <button class="btn-footer btn-hist" onclick="openHistory()">📊 Historial</button>
 </div>
 
+<!-- TARJETA FINAL: FOTOS TRIMESTRALES, PESO, MEDIDAS SEMANALES Y RECORDATORIO -->
+<div class="tracker-card" id="bodyTrackerCard">
+  <div class="tracker-title">📏 Medidas Semanales, Recordatorio y Fotos Trimestrales</div>
+
+  <div class="reminder-box" id="measureReminderBox">
+    ⏰ Recordatorio: configura tu frecuencia de medidas para recibir aviso.
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <label class="field-label">Recordatorio de medida</label>
+      <select id="reminderDaysSelect" onchange="updateReminderFrequency(this.value)">
+        <option value="7">Cada 7 días (semanal)</option>
+        <option value="14">Cada 14 días (quincenal)</option>
+        <option value="21">Cada 21 días</option>
+        <option value="0">Desactivado</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label">Fecha control</label>
+      <input type="date" id="trackerDate">
+    </div>
+  </div>
+
+  <!-- Sub-bloque Medidas Semanales -->
+  <div class="sub-section">
+    <div class="sub-section-title">📐 Medidas Semanales</div>
+    <div class="grid-3">
+      <div>
+        <label class="field-label">Peso (kg)</label>
+        <input type="number" step="0.1" id="measWeight" placeholder="ej. 78.5">
+      </div>
+      <div>
+        <label class="field-label">Cintura (cm)</label>
+        <input type="number" step="0.1" id="measWaist" placeholder="cm">
+      </div>
+      <div>
+        <label class="field-label">Pecho (cm)</label>
+        <input type="number" step="0.1" id="measChest" placeholder="cm">
+      </div>
+    </div>
+    <div class="grid-3">
+      <div>
+        <label class="field-label">Cadera (cm)</label>
+        <input type="number" step="0.1" id="measHip" placeholder="cm">
+      </div>
+      <div>
+        <label class="field-label">Brazo (cm)</label>
+        <input type="number" step="0.1" id="measArm" placeholder="cm">
+      </div>
+      <div>
+        <label class="field-label">Pierna (cm)</label>
+        <input type="number" step="0.1" id="measLeg" placeholder="cm">
+      </div>
+    </div>
+    <div style="margin-bottom:8px;">
+      <label class="field-label">Nota de la semana</label>
+      <input type="text" id="measNote" placeholder="Ej. En ayunas tras descanso...">
+    </div>
+    <button class="p-btn" style="width:100%; background:#14532d; border-color:#22c55e; color:#86efac; padding:10px;" onclick="saveWeeklyMeasurement()">➕ Guardar Medida Semanal</button>
+    <div id="measurementsList"></div>
+  </div>
+
+  <!-- Sub-bloque Fotos Trimestrales + Peso en el momento -->
+  <div class="sub-section">
+    <div class="sub-section-title">📷 Fotos Trimestrales y Peso del Momento</div>
+    <div class="grid-2">
+      <div>
+        <label class="field-label">Peso al hacer foto (kg)</label>
+        <input type="number" step="0.1" id="photoWeightInput" placeholder="ej. 79.0">
+      </div>
+      <div>
+        <label class="field-label">Etiqueta / Trimestre</label>
+        <input type="text" id="photoTagInput" placeholder="Ej. T1 Frente / Trimestre 1">
+      </div>
+    </div>
+    <button class="p-btn" style="width:100%; padding:10px;" onclick="document.getElementById('quarterlyPhotoInput').click()">📸 Subir Foto(s) Trimestrales</button>
+    <div class="photo-grid" id="quarterlyPhotosList"></div>
+  </div>
+</div>
+
 <div class="lock-toast" id="lockToast">🔒 Bloqueado: usa el botón "🚪 Salir" para cerrar</div>
 
 <div id="exitScreen" class="exit-screen">
@@ -774,6 +942,17 @@
       <button class="p-btn" style="border-color:#ef4444; color:#fca5a5;" onclick="clearHistory()">🗑️ Borrar Todo</button>
     </div>
     <div id="historyList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="photoPreviewModal" onclick="closePhotoPreview()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <strong id="photoPreviewTitle" style="color:#fd5e09; font-size:15px;">📷 Foto Trimestral</strong>
+      <button class="p-btn" onclick="closePhotoPreview()">✕ Cerrar</button>
+    </div>
+    <img id="photoPreviewImg" src="" alt="Vista previa" style="width:100%; max-height:75vh; object-fit:contain; border-radius:10px; background:#000;">
+    <div id="photoPreviewMeta" style="margin-top:8px; font-size:13px; color:#e2e8f0; font-weight:700;"></div>
   </div>
 </div>
 
@@ -974,11 +1153,19 @@ var baseRoutines = {
   ]
 };
 
-var STORAGE_KEY = "vitalgym_pro_v76_data";
+var STORAGE_KEY = "vitalgym_pro_v77_data";
 var PREP_SECONDS = 15;
 var RETURN_SCROLL_MS = 4000;
-var appState = { sessions: {}, sessionMeta: {}, lastWeights: {} };
+var appState = {
+  sessions: {},
+  sessionMeta: {},
+  lastWeights: {},
+  measurements: [],
+  reminderDays: 7,
+  lastMeasureDate: ""
+};
 var videoBlobMap = {};
+var quarterlyPhotosList = [];
 var db = null;
 var allowAppExit = false;
 var editingSessionKey = null;
@@ -1098,27 +1285,30 @@ function lockPortraitOrientation() {
   } catch (e) {}
 }
 
-// 2. INDEXEDDB Y EMPAREJAMIENTO INTELIGENTE POR NOMBRE
+// 2. INDEXEDDB (VÍDEOS Y FOTOS TRIMESTRALES)
 function initDB() {
   if (!window.indexedDB) return;
-  var req = indexedDB.open("VitalGymVideosDB", 1);
+  var req = indexedDB.open("VitalGymVideosDB", 2);
   req.onupgradeneeded = function(e) {
     var d = e.target.result;
     if (!d.objectStoreNames.contains("videos")) {
       d.createObjectStore("videos", { keyPath: "id" });
     }
+    if (!d.objectStoreNames.contains("quarterly_photos")) {
+      d.createObjectStore("quarterly_photos", { keyPath: "id" });
+    }
   };
   req.onsuccess = function(e) {
     db = e.target.result;
-    var tx = db.transaction("videos", "readonly");
-    var store = tx.objectStore("videos");
-    store.getAll().onsuccess = function(ev) {
+    var txVid = db.transaction("videos", "readonly");
+    txVid.objectStore("videos").getAll().onsuccess = function(ev) {
       var list = ev.target.result || [];
       for (var i = 0; i < list.length; i++) {
         videoBlobMap[list[i].id] = URL.createObjectURL(list[i].blob);
       }
       loadDayData();
     };
+    loadQuarterlyPhotosFromDB();
   };
 }
 
@@ -1393,6 +1583,10 @@ function migrateLegacyStorageIntoAppState() {
         }
       }
 
+      if (Array.isArray(parsed.measurements) && !appState.measurements.length) {
+        appState.measurements = parsed.measurements;
+      }
+
       if (parsed.sessionMeta && typeof parsed.sessionMeta === "object") {
         for (var mKey in parsed.sessionMeta) {
           var cmKey = cleanCell(mKey);
@@ -1431,6 +1625,9 @@ function loadStorage() {
   if (!appState.sessions) appState.sessions = {};
   if (!appState.sessionMeta) appState.sessionMeta = {};
   if (!appState.lastWeights) appState.lastWeights = {};
+  if (!Array.isArray(appState.measurements)) appState.measurements = [];
+  if (appState.reminderDays === undefined) appState.reminderDays = 7;
+  if (!appState.lastMeasureDate) appState.lastMeasureDate = "";
   migrateLegacyStorageIntoAppState();
   cleanQuotedSessionKeys();
   saveStorage();
@@ -2091,7 +2288,251 @@ function fullscreenVideo(exId) {
   else if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
 }
 
-// 7. GUARDADO, HISTORIAL (SUBIR CSV/JSON, EDITAR Y EXPORTAR)
+// 7. MEDIDAS SEMANALES, RECORDATORIO Y FOTOS TRIMESTRALES
+function getTodayISO() {
+  var d = new Date();
+  var yyyy = d.getFullYear();
+  var mm = String(d.getMonth() + 1).padStart(2, "0");
+  var dd = String(d.getDate()).padStart(2, "0");
+  return yyyy + "-" + mm + "-" + dd;
+}
+
+function daysBetweenISO(isoA, isoB) {
+  if (!isoA || !isoB) return null;
+  var a = new Date(isoA + "T00:00:00");
+  var b = new Date(isoB + "T00:00:00");
+  if (isNaN(a.getTime()) || isNaN(b.getTime())) return null;
+  return Math.floor((b.getTime() - a.getTime()) / 86400000);
+}
+
+function updateReminderFrequency(val) {
+  appState.reminderDays = parseInt(val, 10) || 0;
+  saveStorage();
+  renderReminderBanner();
+}
+
+function renderReminderBanner() {
+  var box = document.getElementById("measureReminderBox");
+  var sel = document.getElementById("reminderDaysSelect");
+  if (!box) return;
+  if (sel) sel.value = String(appState.reminderDays !== undefined ? appState.reminderDays : 7);
+
+  var freq = Number(appState.reminderDays) || 0;
+  if (!freq) {
+    box.classList.remove("due");
+    box.textContent = "🔕 Recordatorio de medidas desactivado.";
+    return;
+  }
+
+  var lastDate = appState.lastMeasureDate || (appState.measurements.length ? appState.measurements[0].date : "");
+  if (!lastDate) {
+    box.classList.add("due");
+    box.textContent = "⏰ Recordatorio activo (cada " + freq + " días): aún no has registrado tu primera medida.";
+    return;
+  }
+
+  var diff = daysBetweenISO(lastDate, getTodayISO());
+  if (diff !== null && diff >= freq) {
+    box.classList.add("due");
+    box.textContent = "⚠️ ¡Toca medirte! Han pasado " + diff + " días desde el último registro (" + lastDate + ") y tu aviso es cada " + freq + " días.";
+  } else {
+    var left = Math.max(0, freq - (diff || 0));
+    box.classList.remove("due");
+    box.textContent = "✅ Última medida: " + lastDate + " · Próximo aviso en " + left + " día(s) (cada " + freq + " días).";
+  }
+}
+
+function saveWeeklyMeasurement() {
+  var dateVal = cleanCell(document.getElementById("trackerDate").value) || getTodayISO();
+  var w = cleanCell(document.getElementById("measWeight").value);
+  var waist = cleanCell(document.getElementById("measWaist").value);
+  var chest = cleanCell(document.getElementById("measChest").value);
+  var hip = cleanCell(document.getElementById("measHip").value);
+  var arm = cleanCell(document.getElementById("measArm").value);
+  var leg = cleanCell(document.getElementById("measLeg").value);
+  var note = cleanCell(document.getElementById("measNote").value);
+
+  if (!w && !waist && !chest && !hip && !arm && !leg && !note) {
+    alert("⚠️ Introduce al menos un dato de medida o peso.");
+    return;
+  }
+
+  appState.measurements.unshift({
+    id: "m_" + Date.now(),
+    date: dateVal,
+    weight: w,
+    waist: waist,
+    chest: chest,
+    hip: hip,
+    arm: arm,
+    leg: leg,
+    note: note
+  });
+  appState.lastMeasureDate = dateVal;
+  saveStorage();
+
+  document.getElementById("measWeight").value = "";
+  document.getElementById("measWaist").value = "";
+  document.getElementById("measChest").value = "";
+  document.getElementById("measHip").value = "";
+  document.getElementById("measArm").value = "";
+  document.getElementById("measLeg").value = "";
+  document.getElementById("measNote").value = "";
+
+  renderMeasurementsList();
+  renderReminderBanner();
+  alert("✅ Medida semanal guardada.");
+}
+
+function deleteMeasurement(id) {
+  appState.measurements = appState.measurements.filter(function(m) { return m.id !== id; });
+  if (!appState.measurements.length) appState.lastMeasureDate = "";
+  else appState.lastMeasureDate = appState.measurements[0].date;
+  saveStorage();
+  renderMeasurementsList();
+  renderReminderBanner();
+}
+
+function renderMeasurementsList() {
+  var wrap = document.getElementById("measurementsList");
+  if (!wrap) return;
+  if (!appState.measurements || !appState.measurements.length) {
+    wrap.innerHTML = '<div style="color:#94a3b8; font-size:12px; margin-top:8px;">Sin medidas semanales guardadas todavía.</div>';
+    return;
+  }
+  var html = "";
+  for (var i = 0; i < appState.measurements.length; i++) {
+    var m = appState.measurements[i];
+    var metrics = [];
+    if (m.weight) metrics.push("Peso: <strong>" + m.weight + " kg</strong>");
+    if (m.waist) metrics.push("Cintura: " + m.waist + " cm");
+    if (m.chest) metrics.push("Pecho: " + m.chest + " cm");
+    if (m.hip) metrics.push("Cadera: " + m.hip + " cm");
+    if (m.arm) metrics.push("Brazo: " + m.arm + " cm");
+    if (m.leg) metrics.push("Pierna: " + m.leg + " cm");
+
+    html +=
+      '<div class="measure-item">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<strong style="color:#fdba74;">📅 ' + m.date + '</strong>' +
+          '<button class="p-btn" style="padding:3px 7px; font-size:11px; border-color:#ef4444; color:#fca5a5;" onclick="deleteMeasurement(\'' + m.id + '\')">✕</button>' +
+        '</div>' +
+        '<div style="margin-top:4px; color:#e2e8f0;">' + (metrics.join(" · ") || "Sin medidas numéricas") + '</div>' +
+        (m.note ? '<div style="margin-top:3px; color:#cbd5e1; font-style:italic;">' + m.note + '</div>' : '') +
+      '</div>';
+  }
+  wrap.innerHTML = html;
+}
+
+function loadQuarterlyPhotosFromDB() {
+  if (!db || !db.objectStoreNames.contains("quarterly_photos")) return;
+  var tx = db.transaction("quarterly_photos", "readonly");
+  tx.objectStore("quarterly_photos").getAll().onsuccess = function(ev) {
+    var list = ev.target.result || [];
+    list.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    quarterlyPhotosList = list.map(function(item) {
+      return {
+        id: item.id,
+        date: item.date || "",
+        weight: item.weight || "",
+        tag: item.tag || "",
+        createdAt: item.createdAt || 0,
+        url: URL.createObjectURL(item.blob)
+      };
+    });
+    renderQuarterlyPhotosList();
+  };
+}
+
+function handleQuarterlyPhotosUpload(files) {
+  if (!files || !files.length) return;
+  var dateVal = cleanCell(document.getElementById("trackerDate").value) || getTodayISO();
+  var weightVal = cleanCell(document.getElementById("photoWeightInput").value);
+  var tagVal = cleanCell(document.getElementById("photoTagInput").value) || "Foto trimestral";
+  var added = 0;
+
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i];
+    if (f.type.indexOf("image") === -1) continue;
+    var record = {
+      id: "qp_" + Date.now() + "_" + i,
+      date: dateVal,
+      weight: weightVal,
+      tag: tagVal,
+      createdAt: Date.now() + i,
+      blob: f
+    };
+    if (db && db.objectStoreNames.contains("quarterly_photos")) {
+      var tx = db.transaction("quarterly_photos", "readwrite");
+      tx.objectStore("quarterly_photos").put(record);
+    }
+    quarterlyPhotosList.unshift({
+      id: record.id,
+      date: record.date,
+      weight: record.weight,
+      tag: record.tag,
+      createdAt: record.createdAt,
+      url: URL.createObjectURL(f)
+    });
+    added++;
+  }
+
+  if (added > 0) {
+    document.getElementById("photoWeightInput").value = "";
+    document.getElementById("photoTagInput").value = "";
+    renderQuarterlyPhotosList();
+    alert("✅ " + added + " foto(s) trimestral(es) guardada(s).");
+  }
+  document.getElementById("quarterlyPhotoInput").value = "";
+}
+
+function deleteQuarterlyPhoto(id) {
+  if (!confirm("¿Eliminar esta foto trimestral?")) return;
+  if (db && db.objectStoreNames.contains("quarterly_photos")) {
+    var tx = db.transaction("quarterly_photos", "readwrite");
+    tx.objectStore("quarterly_photos").delete(id);
+  }
+  quarterlyPhotosList = quarterlyPhotosList.filter(function(p) { return p.id !== id; });
+  renderQuarterlyPhotosList();
+}
+
+function openPhotoPreview(id) {
+  var photo = quarterlyPhotosList.find(function(p) { return p.id === id; });
+  if (!photo) return;
+  document.getElementById("photoPreviewImg").src = photo.url;
+  document.getElementById("photoPreviewTitle").textContent = "📷 " + (photo.tag || "Foto Trimestral");
+  document.getElementById("photoPreviewMeta").textContent =
+    "Fecha: " + (photo.date || "-") + (photo.weight ? (" · Peso en el momento: " + photo.weight + " kg") : "");
+  document.getElementById("photoPreviewModal").style.display = "block";
+}
+
+function closePhotoPreview() {
+  document.getElementById("photoPreviewModal").style.display = "none";
+}
+
+function renderQuarterlyPhotosList() {
+  var wrap = document.getElementById("quarterlyPhotosList");
+  if (!wrap) return;
+  if (!quarterlyPhotosList.length) {
+    wrap.innerHTML = '<div style="grid-column: 1 / -1; color:#94a3b8; font-size:12px;">Aún no has subido fotos trimestrales.</div>';
+    return;
+  }
+  var html = "";
+  for (var i = 0; i < quarterlyPhotosList.length; i++) {
+    var p = quarterlyPhotosList[i];
+    html +=
+      '<div class="photo-item">' +
+        '<img src="' + p.url + '" alt="' + (p.tag || "Foto") + '" onclick="openPhotoPreview(\'' + p.id + '\')">' +
+        '<div style="color:#fbbf24; font-weight:800;">' + (p.tag || "Trimestre") + '</div>' +
+        '<div style="color:#cbd5e1;">📅 ' + (p.date || "-") + '</div>' +
+        '<div style="color:#86efac; font-weight:800; margin-top:2px;">⚖️ Peso: ' + (p.weight ? (p.weight + " kg") : "No indicado") + '</div>' +
+        '<button class="p-btn" style="width:100%; margin-top:6px; padding:4px; font-size:11px; border-color:#ef4444; color:#fca5a5;" onclick="deleteQuarterlyPhoto(\'' + p.id + '\')">🗑️ Borrar</button>' +
+      '</div>';
+  }
+  wrap.innerHTML = html;
+}
+
+// 8. GUARDADO, HISTORIAL (SUBIR CSV/JSON, EDITAR, BORRAR SESIÓN Y EXPORTAR)
 function saveWorkout() {
   var day = document.getElementById("daySelect").value;
   if (!day) {
@@ -2103,6 +2544,22 @@ function saveWorkout() {
   saveStorage();
   renderSessionTimeBanner();
   alert("✅ Sesión guardada (Trabajo: " + fmtTime(meta.workSecs) + " | Total: " + fmtTime(meta.realSecs) + ").");
+}
+
+function deleteSingleSession(sKey) {
+  if (!appState.sessions[sKey] && !appState.sessionMeta[sKey]) return;
+  var parts = sKey.split("_d");
+  var label = (parts[0] || sKey) + (parts[1] ? (" — DÍA " + parts[1]) : "");
+  if (!confirm("¿Borrar la sesión completa de " + label + "?")) return;
+
+  delete appState.sessions[sKey];
+  if (appState.sessionMeta && appState.sessionMeta[sKey]) {
+    delete appState.sessionMeta[sKey];
+  }
+  if (editingSessionKey === sKey) editingSessionKey = null;
+  saveStorage();
+  loadDayData();
+  openHistory();
 }
 
 function exitAndSave() {
@@ -2213,6 +2670,9 @@ function importHistoryFile(files) {
           for (var mKey in parsed.sessionMeta) {
             appState.sessionMeta[cleanCell(mKey)] = parsed.sessionMeta[mKey];
           }
+        }
+        if (Array.isArray(parsed.measurements) && parsed.measurements.length) {
+          appState.measurements = parsed.measurements;
         }
       } catch (e) {
         alert("❌ No se pudo leer el archivo JSON.");
@@ -2404,9 +2864,12 @@ function openHistory() {
       var div = document.createElement("div");
       div.className = "hist-item";
       div.innerHTML =
-        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
           '<span style="color:#f97316; font-weight:800;">📅 ' + parts[0] + ' — DÍA ' + parts[1] + '</span>' +
-          '<button class="p-btn" style="padding:4px 8px; font-size:11px;" onclick="toggleEditSession(\'' + k + '\')">' + (isEditing ? '✓ Listo' : '✏️ Editar') + '</button>' +
+          '<div style="display:flex; gap:5px;">' +
+            '<button class="p-btn" style="padding:4px 8px; font-size:11px;" onclick="toggleEditSession(\'' + k + '\')">' + (isEditing ? '✓ Listo' : '✏️ Editar') + '</button>' +
+            '<button class="p-btn" style="padding:4px 8px; font-size:11px; border-color:#ef4444; color:#fca5a5;" onclick="deleteSingleSession(\'' + k + '\')" title="Borrar sesión completa">🗑️ Borrar</button>' +
+          '</div>' +
         '</div>' +
         '<div style="color:#86efac; font-weight:700; margin-top:3px;">🕒 Sesión: ' + fmtTime(meta.realSecs || 0) + ' · ⏱️ Trabajo: ' + fmtTime(meta.workSecs || 0) + '</div>' +
         lines +
@@ -2476,19 +2939,20 @@ function clearHistory() {
 }
 
 (function initApp() {
-  var d = new Date();
-  var yyyy = d.getFullYear();
-  var mm = String(d.getMonth() + 1).padStart(2, "0");
-  var dd = String(d.getDate()).padStart(2, "0");
-  document.getElementById("sessionDate").value = yyyy + "-" + mm + "-" + dd;
+  var todayISO = getTodayISO();
+  document.getElementById("sessionDate").value = todayISO;
+  document.getElementById("trackerDate").value = todayISO;
   loadStorage();
   initDB();
   loadDayData();
+  renderMeasurementsList();
+  renderQuarterlyPhotosList();
+  renderReminderBanner();
   setupBackLock();
   lockPortraitOrientation();
   requestKeepScreenAwake();
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=76").catch(function(){});
+    navigator.serviceWorker.register("./sw.js?v=77").catch(function(){});
   }
 })();
 </script>
